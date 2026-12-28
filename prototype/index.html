@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Spill the Sauce prototype</title>
+<meta name="claude:search" content="A tap-through phone app prototype for a local cooking social network. Swipe a full-screen feed of dishes, open recipes, vote on restaurant recipes you want released, and post a photo of what you made. Bold tomato red and mustard look with illustrated food. Similar to a recipe app crossed with a short-video feed.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
+<style>
+:root{color-scheme:light;--red:#d62a15;--deep:#8f1408;--mus:#ffc21a;--ink:#2b0a10;--pink:#ffe1db;--mid:#75484a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--mus);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow:hidden}
+#phone{height:100%;max-width:440px;margin:auto;background:#fff;display:flex;flex-direction:column;position:relative;overflow:hidden}
+@media(min-width:600px){#phone{height:min(100% - 32px,900px);margin-top:16px;border-radius:36px;border:8px solid var(--ink)}}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain;min-height:0}
+main.feed{scroll-snap-type:y mandatory}
+h1,h2,h3{font-family:Shrikhand,Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:36px}h2{font-size:24px;margin:28px 0 10px}h3{font-size:20px}
+p{margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:44px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn{background:var(--red);color:#fff;font-weight:800;border-radius:99px;padding:10px 22px}
+.btn.y{background:var(--mus);color:var(--ink)}.btn.w{background:#fff;color:var(--ink)}
+.btn.full{width:100%;min-height:54px;font-size:18px}
+.sm{font-size:14px}.mid{color:var(--mid)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-top:2px solid var(--ink)}
+nav button{font-size:13px;font-weight:600;padding:7px 2px 9px;display:grid;justify-items:center;gap:2px}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--red);font-weight:800}nav [aria-current] svg{fill:var(--mus)}
+/* feed */
+.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:16px 18px 20px;overflow:hidden}
+.card .top{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}
+.logo{font:24px/1 Shrikhand,Georgia,serif}
+.pic{flex:1;min-height:0;position:relative;display:grid;place-items:center;margin:0 -50px}
+.pic>svg{width:100%;height:100%;display:block}
+.playing .pic>svg{animation:sway 2.4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg) scale(1)}to{transform:rotate(6deg) scale(1.1)}}
+.play{position:absolute;width:76px;height:76px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.play svg{width:34px;fill:currentColor}.playing .play{opacity:0}
+.cap{position:absolute;left:66px;right:66px;bottom:6px;background:var(--ink);color:#fff;font-weight:600;border-radius:14px;padding:10px 14px;text-align:center;display:none}
+.playing .cap{display:block}
+.bar{height:5px;border-radius:9px;background:#0003;margin:8px 0 12px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:currentColor;transition:width .4s}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:99px;padding:3px 11px;background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.tag.off{background:var(--ink);color:#fff}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>.grow{flex:1}
+.card h1{margin:8px 0 4px}
+.card .row{margin-top:14px}
+[aria-pressed=true].tog{background:var(--ink);color:#fff}
+/* inner screens */
+.head{background:var(--red);color:#fff;padding:20px 18px 6px}
+.drip{display:block;width:100%;height:46px;color:var(--red);margin-top:-1px}
+.pad{padding:4px 18px 32px}
+.hero{height:290px;position:relative;overflow:hidden;padding:0}.hero>svg{width:100%;height:340px;margin-top:-16px;display:block}
+.back{position:absolute;left:14px;top:14px;z-index:1}
+ul,ol{list-style:none;margin:0;padding:0}
+.ing label{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--pink)}
+.ing b{margin-left:auto;white-space:nowrap}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--red);flex:none}
+.ing input:checked~*{opacity:.5;text-decoration:line-through}
+.step{display:block;width:44px;font-size:22px;font-weight:800;border-radius:50%;background:var(--pink)}
+.steps li{display:grid;grid-template-columns:42px minmax(0,1fr);padding:8px 0}.steps b{font:26px/1 Shrikhand,Georgia,serif;color:var(--red)}
+.make{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;padding:12px 0;align-items:center}
+.make .ph{width:84px;height:84px;border-radius:20px;overflow:hidden;background:var(--mus)}.ph svg,.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.req{display:grid;grid-template-columns:66px minmax(0,1fr);gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--pink)}
+.vote{border-radius:18px;background:var(--pink);font-weight:800;padding:8px 4px;line-height:1.15}.vote svg{width:20px;display:block;margin:0 auto 2px;fill:currentColor}
+.vote[aria-pressed=true]{background:var(--red);color:#fff}
+.req button.link{color:var(--red);font-weight:800;padding:0;text-align:left}
+form{display:grid;gap:14px}
+form label,.lab{font-weight:800;display:grid;gap:6px}
+input[type=text],textarea,select{width:100%;min-height:50px;border:2px solid var(--ink);border-radius:14px;padding:10px 14px;background:#fff;font-size:16px;font-weight:400}
+.ask{background:var(--mus);border-radius:24px;padding:18px;margin-bottom:8px}
+.up{position:relative;height:210px;border-radius:24px;border:3px dashed var(--red);background:var(--pink);display:grid;place-items:center;text-align:center;overflow:hidden;cursor:pointer}
+.up input{position:absolute;inset:0;opacity:0;cursor:pointer}.up img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.up:focus-within{outline:3px solid var(--ink)}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.seg button{border:2px solid var(--ink);border-radius:14px;font-weight:600;padding:6px 4px}
+.saved{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.saved button{border-radius:22px;padding:0 10px 12px;font-weight:800;line-height:1.2}.saved svg{width:100%;display:block}
+.empty{background:var(--pink);border-radius:20px;padding:18px}
+#toast{position:absolute;left:18px;right:18px;bottom:84px;background:var(--ink);color:#fff;border-radius:16px;padding:13px 18px;font-weight:600;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#toast.on{opacity:1}
+@media(max-height:640px){.card h1{font-size:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="phone">
+  <main id="main"></main>
+  <div id="toast" role="status"></div>
+  <nav id="nav" aria-label="Main"></nav>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i), main=$('main');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+/* ---------- food art ---------- */
+const rnd=s=>()=>(s=(s*16807)%2147483647)/2147483647;
+const plate='<ellipse cx="212" cy="222" rx="168" ry="164" fill="#0002"/><circle cx="200" cy="200" r="166" fill="#fff"/><circle cx="200" cy="200" r="160" fill="#f6ece8"/><circle cx="196" cy="196" r="126" fill="#fff"/>';
+const leaf=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0Q18-26 52-6Q26 22 0 0" fill="#2f8f3a"/><path d="M4 0Q26-6 46-5" stroke="#1d6a29" stroke-width="2" fill="none"/></g>`;
+const art={
+ pasta(){const r=rnd(77);let t='';for(let i=0;i<34;i++){const a=i*2.4,d=17*Math.sqrt(i);
+  t+=`<g transform="translate(${200+Math.cos(a)*d} ${196+Math.sin(a)*d}) rotate(${r()*180})"><rect x="-28" y="-9" width="58" height="26" rx="9" fill="#8f1408" opacity=".45"/><rect x="-30" y="-14" width="58" height="26" rx="9" fill="${i%3?'#f4b95a':'#ea6a3a'}"/><path d="M-22-7H20M-22-1H20M-22 5H20" stroke="#b9561f" stroke-width="1.6" opacity=".6"/><ellipse cx="26" cy="-1" rx="6" ry="12" fill="#9c3515"/></g>`}
+  for(let i=0;i<26;i++)t+=`<rect x="${120+r()*150}" y="${120+r()*150}" width="9" height="4" rx="2" fill="#fff6d8" transform="rotate(${r()*40-20} 200 200)"/>`;
+  return plate+'<path d="M92 190Q90 98 190 86Q306 80 312 190Q318 306 204 312Q92 306 92 190" fill="#c92a12"/>'+t+leaf(178,170,-30)+leaf(214,196,40)+leaf(196,206,160)},
+ dumpling(){let t='';for(let i=0;i<8;i++)t+=`<g transform="rotate(${i*45} 200 200) translate(200 104)"><path d="M-44 18Q-34-34 0-36Q34-34 44 18Q0 38-44 18" fill="#0002" transform="translate(4 8)"/><path d="M-44 18Q-34-34 0-36Q34-34 44 18Q0 38-44 18" fill="#fbe6bd"/><path d="M-40 18Q0 36 40 18Q0 22-40 18" fill="#c97a2b"/><path d="M-26-20Q-16-8-18 6M-10-32Q-4-14-6 4M8-34Q8-14 7 4M24-24Q18-8 19 6" stroke="#d2a566" stroke-width="3.5" fill="none" stroke-linecap="round"/></g>`;
+  const r=rnd(9);let s='';for(let i=0;i<18;i++)s+=`<circle cx="${172+r()*56}" cy="${172+r()*56}" r="${2+r()*3}" fill="${i%3?'#ffc21a':'#3f9a45'}"/>`;
+  return plate+t+'<circle cx="204" cy="207" r="50" fill="#0002"/><circle cx="200" cy="200" r="50" fill="#2b0a10"/><circle cx="200" cy="200" r="42" fill="#b81f0d"/><path d="M168 186Q190 164 220 172" stroke="#ff7a4d" stroke-width="6" fill="none" stroke-linecap="round"/>'+s},
+ sandwich(){return '<ellipse cx="200" cy="338" rx="168" ry="26" fill="#0002"/><rect x="40" y="304" width="320" height="28" rx="14" fill="#8a4a25"/><rect x="40" y="304" width="320" height="10" rx="5" fill="#a9623a"/>'
+  +'<path d="M78 262H322Q326 304 288 306H112Q74 304 78 262" fill="#d98a36"/><path d="M78 262H322V272H78Z" fill="#fbe0ad"/>'
+  +'<path d="M66 254Q84 282 104 258Q124 284 148 258Q170 286 194 258Q218 286 242 258Q264 284 288 258Q310 280 334 252L320 238H80Z" fill="#6cb84a"/>'
+  +'<path d="M58 232Q48 208 76 200Q78 180 108 186Q128 168 156 180Q182 164 208 180Q236 166 260 182Q290 172 304 194Q344 192 342 222Q346 250 312 248Q290 264 262 250Q232 266 202 252Q168 266 142 250Q108 264 92 248Q62 252 58 232" fill="#c8641c"/><path d="M80 210Q120 190 160 200M190 198Q230 184 270 204M110 232Q150 222 180 236M230 228Q270 218 306 228" stroke="#eda044" stroke-width="9" fill="none" stroke-linecap="round"/>'
+  +'<path d="M84 190Q90 224 104 194Q120 190 132 194Q138 236 152 194H250Q258 222 270 194L318 188V172H84Z" fill="#d62a15"/>'
+  +'<g fill="#9cc34a" stroke="#5f8f2a" stroke-width="4"><ellipse cx="128" cy="176" rx="34" ry="9"/><ellipse cx="204" cy="174" rx="34" ry="9"/><ellipse cx="278" cy="177" rx="34" ry="9"/></g>'
+  +'<path d="M72 168Q70 66 200 62Q330 66 328 168Q200 184 72 168" fill="#e39a40"/><path d="M96 138Q104 88 180 80" stroke="#f8c778" stroke-width="13" fill="none" stroke-linecap="round"/>'
+  +[[160,104],[204,90],[248,104],[284,130],[226,126],[182,134]].map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="8" ry="5" fill="#fff0cc" transform="rotate(${x} ${x} ${y})"/>`).join('')},
+ pie(){let c='';for(let i=0;i<14;i++){const a=i*Math.PI/7+.2;if(a>5.1&&a<6)continue;c+=`<g transform="translate(${200+Math.cos(a)*96} ${200+Math.sin(a)*96})"><circle cx="3" cy="5" r="19" fill="#2b0a1055"/><circle r="19" fill="#fff4e2"/><circle r="12" fill="#ffe3bd"/><circle r="5" fill="#fff"/></g>`}
+  return plate+'<circle cx="200" cy="200" r="138" fill="#b86f2c"/><circle cx="200" cy="200" r="138" fill="none" stroke="#e0a052" stroke-width="13" stroke-dasharray="19 8"/><circle cx="200" cy="200" r="122" fill="#4a1c12"/><path d="M104 160Q160 110 216 100M92 206Q170 130 290 130M106 250Q190 160 312 180M146 292Q220 210 316 232" stroke="#e2a04d" stroke-width="7" fill="none" stroke-linecap="round"/>'+c
+  +'<path d="M200 200L262 52L350 124Z" fill="#fff"/><path d="M200 200L262 52L254 48L194 192Z" fill="#7a3a1c"/><path d="M200 200L350 124L356 138L206 212Z" fill="#c98a45"/>'}
+};
+const pic=k=>`<svg viewBox="0 0 400 400" aria-hidden="true">${art[k]()}</svg>`;
+
+/* ---------- sample content ---------- */
+const D=[
+ {id:'rigatoni',art:'pasta',bg:'#d62a15',fg:'#fff',name:'Smoky vodka rigatoni',by:'Chef at Nonna Vex',off:1,from:'Nonna Vex',min:35,serves:4,made:86,al:'Wheat, milk',
+  ing:[[12,'oz','rigatoni'],[28,'oz','crushed tomatoes'],[0.75,'cup','heavy cream'],[0.25,'cup','vodka'],[2,'tsp','smoked paprika'],[4,'cloves','garlic'],[1,'cup','grated parmesan']],
+  st:['Fry the garlic and paprika in olive oil until it smells smoky, about 1 minute.','Take the pan off the flame, pour in the vodka, then return it and simmer until reduced by half.','Add tomatoes and simmer 15 minutes. Stir in the cream.','Toss with rigatoni, a splash of pasta water and the parmesan.'],
+  mk:[['Dana P.','Nailed it','Used half the paprika for the kids. Bowls came back empty.'],['Luis R.','Pretty close','My sauce was thinner. Next time I simmer it longer.']]},
+ {id:'dumplings',art:'dumpling',bg:'#ffc21a',fg:'#2b0a10',name:'Chili crisp potstickers',by:'Mei L., home cook',from:'Little Comet Noodles',min:50,serves:4,made:142,al:'Wheat, soy, sesame',
+  ing:[[32,'','dumpling wrappers'],[1,'lb','ground pork'],[2,'cups','napa cabbage, chopped'],[3,'','scallions'],[2,'tbsp','soy sauce'],[1,'tbsp','sesame oil'],[3,'tbsp','chili crisp']],
+  st:['Salt the cabbage, wait 10 minutes, then squeeze out the water.','Mix with pork, scallions, soy and sesame oil. Fold about 1 tablespoon into each wrapper.','Sear flat side down in oil until golden, 2 to 3 minutes.','Add a splash of water, cover and steam 6 minutes, until the pork reaches 160°F. Spoon over chili crisp.'],
+  mk:[['Andre W.','Nailed it','First dumplings ever. The squeeze-the-cabbage step matters.']]},
+ {id:'sandwich',art:'sandwich',bg:'#ff9a86',fg:'#2b0a10',name:'Hot honey chicken sandwich',by:'Tasha B., creator',from:'Goose & Ladle',min:45,serves:2,made:203,al:'Wheat, milk',
+  ing:[[2,'','boneless chicken thighs'],[1,'cup','buttermilk'],[1.5,'cups','flour'],[2,'tbsp','hot sauce'],[3,'tbsp','honey'],[2,'','brioche buns'],[12,'','pickle chips']],
+  st:['Soak the chicken in buttermilk for at least 30 minutes in the fridge.','Dredge in seasoned flour. Press hard for the craggy bits.','Fry at 350°F until the center reaches 165°F, about 8 minutes.','Warm honey with hot sauce, brush it on, then stack with pickles.'],
+  mk:[['Chris O.','Nailed it','Doubled the hot honey. No regrets.'],['Sam K.','Kitchen chaos','Smoke alarm went off. Still ate two.']]},
+ {id:'pie',art:'pie',bg:'#f7b4cb',fg:'#2b0a10',name:'Peanut butter midnight pie',by:'Jo F., home cook',from:'Moonspoon Diner',min:30,serves:8,made:57,al:'Peanuts, milk, wheat',
+  ing:[[1,'','baked pie crust'],[8,'oz','cream cheese'],[1,'cup','peanut butter'],[1,'cup','powdered sugar'],[2,'cups','whipped cream'],[6,'oz','dark chocolate']],
+  st:['Beat the cream cheese, peanut butter and sugar until smooth.','Fold in half of the whipped cream and fill the crust.','Melt the chocolate, cool slightly, pour over and chill 3 hours.','Pipe on the remaining cream.'],
+  mk:[['Robin T.','Pretty close','Cut it too early. Give it the full three hours.']]}
+];
+const R=[
+ {id:'r1',dish:'Brown butter gnocchi',from:'Nonna Vex',n:241},
+ {id:'r2',dish:'Hot honey chicken sandwich',from:'Goose & Ladle',n:198,ans:'sandwich'},
+ {id:'r3',dish:'Green curry wings',from:'Little Comet Noodles',n:164},
+ {id:'r4',dish:'Corn chowder',from:'Moonspoon Diner',n:92},
+ {id:'r5',dish:'Chili crisp potstickers',from:'Little Comet Noodles',n:88,ans:'dumplings'}
+];
+const dish=i=>D.find(d=>d.id===i);
+const HOW=['Nailed it','Pretty close','Kitchen chaos'];
+
+/* ---------- state ---------- */
+const fresh=()=>({votes:{},saves:{},reqs:[],makes:[],serv:{},got:{},ask:{dish:'',from:''},draft:{dish:'rigatoni',how:0,note:'',img:''}});
+let S=fresh(),timer=0,last='',tt=0;
+const save=()=>{try{localStorage.setItem('sauce1',JSON.stringify(S))}catch(e){}};
+const toast=t=>{$('toast').textContent=t;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+const madeN=d=>d.made+S.makes.filter(m=>m.dish===d.id).length;
+const label=d=>d.off?'<span class="tag off">Official recipe</span>':'<span class="tag">Unofficial, inspired by '+esc(d.from)+'</span>';
+const num=x=>{const w=Math.floor(x+.04),f=x-w,t=[[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾']].find(q=>Math.abs(q[0]-f)<.07);return t?(w||'')+t[1]:f<.07?String(w):x.toFixed(1)};
+const drip='<svg class="drip" viewBox="0 0 400 46" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 0H400V12C384 12 386 34 372 34S362 12 344 12H300C282 12 286 45 268 45S256 12 238 12H190C174 12 176 28 162 28S152 12 134 12H96C78 12 82 40 64 40S52 12 34 12H0Z"/></svg>';
+const head=(t,p)=>`<header class="head"><h1>${t}</h1><p>${p}</p></header>${drip}`;
+const makeRow=m=>`<li class="make"><div class="ph">${m.img?`<img src="${esc(m.img)}" alt="Photo of the finished dish">`:pic(dish(m.dish).art)}</div><div><b>${esc(m.who)}</b> <span class="tag">${esc(m.how)}</span><p>${esc(m.note||dish(m.dish).name)}</p></div></li>`;
+
+/* ---------- screens ---------- */
+const V={
+ feed:()=>D.map(d=>`<section class="card" id="c-${d.id}" style="background:${d.bg};color:${d.fg}">
+  <div class="top"><span class="logo">Spill the Sauce</span><b class="sm">Columbus</b></div>
+  <div class="pic">${pic(d.art)}<button class="play" data-a="play" data-i="${d.id}" aria-label="Play ${esc(d.name)}"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button><p class="cap"></p></div>
+  <div><div class="bar"><i></i></div>${label(d)}<h1>${esc(d.name)}</h1><p>${esc(d.by)}. ${d.min} min. ${madeN(d)} people made it.</p>
+  <div class="row"><button class="btn ${d.bg==='#ffc21a'?'':'y'} grow" data-a="open" data-i="${d.id}">Cook this</button><button class="btn w tog" data-a="save" data-i="${d.id}" aria-pressed="${!!S.saves[d.id]}">${S.saves[d.id]?'Saved':'Save'}</button></div></div>
+ </section>`).join(''),
+
+ dish(id){const d=dish(id),n=S.serv[id]||d.serves,g=S.got[id]||{};
+  return `<div class="hero" style="background:${d.bg}"><button class="btn w back" data-a="feed">Back</button>${pic(d.art)}</div>
+  <div class="pad"><p style="margin:16px 0 8px">${label(d)}</p><h1>${esc(d.name)}</h1><p class="mid">${esc(d.by)}. ${d.min} min.</p><p><b>Contains:</b> ${esc(d.al)}</p>
+  <div class="row" style="margin-top:16px"><button class="btn grow" data-a="mk" data-i="${id}">I made this</button><button class="btn y tog" data-a="save" data-i="${id}" aria-pressed="${!!S.saves[id]}">${S.saves[id]?'Saved':'Save'}</button></div>
+  <h2>Ingredients</h2><div class="row"><span class="grow">Serves <b>${n}</b></span><button class="step" id="less" data-a="serv" data-i="${id}" data-n="-1" aria-label="Fewer servings">−</button><button class="step" id="more" data-a="serv" data-i="${id}" data-n="1" aria-label="More servings">+</button></div>
+  <ul class="ing">${d.ing.map(([q,u,t],i)=>`<li><label><input type="checkbox" id="g${i}" data-got="${id}" data-n="${i}" ${g[i]?'checked':''}><span>${esc(t)}</span><b>${num(q*n/d.serves)} ${u}</b></label></li>`).join('')}</ul>
+  <h2>Method</h2><ol class="steps">${d.st.map((t,i)=>`<li><b>${i+1}</b><span>${esc(t)}</span></li>`).join('')}</ol>
+  <h2>${madeN(d)} people made it</h2><ul>${S.makes.filter(m=>m.dish===id).map(makeRow).join('')}${d.mk.map(([who,how,note])=>makeRow({who,how,note,dish:id})).join('')}</ul></div>`},
+
+ spill(){const L=[...R,...S.reqs].map(r=>({...r,t:r.n+(S.votes[r.id]?1:0)})).sort((a,b)=>b.t-a.t);
+  return head('Spill it','Ask for a recipe you crave. The most wanted go to the restaurant.')+`<div class="pad">
+  <form class="ask" id="askf"><label>What dish do you want?<input type="text" id="ask-dish" maxlength="60" required value="${esc(S.ask.dish)}" placeholder="Brown butter gnocchi"></label><label>Who makes it?<input type="text" id="ask-from" maxlength="60" required value="${esc(S.ask.from)}" placeholder="Restaurant or cook"></label><button class="btn full">Spill it</button></form>
+  <h2>Most wanted in Columbus</h2><ul>${L.map(r=>`<li class="req"><button class="vote" id="v-${r.id}" data-a="vote" data-i="${r.id}" aria-pressed="${!!S.votes[r.id]}" aria-label="Vote for ${esc(r.dish)}, ${r.t} votes"><svg viewBox="0 0 24 24"><path d="M12 4l9 13H3z"/></svg>${r.t}</button><div><b>${esc(r.dish)}</b><p class="mid sm">${esc(r.from)}</p>${r.ans?`<button class="link" data-a="open" data-i="${r.ans}">Spilled! See the recipe</button>`:''}</div></li>`).join('')}</ul></div>`},
+
+ made(){const f=S.draft;return head('I made this','Pretty or messy, show Columbus what you cooked.')+`<div class="pad"><form id="madef">
+  <label class="up">${f.img?`<img src="${esc(f.img)}" alt="Your photo">`:'<span><b>Add your photo</b><br><span class="sm">Optional in this prototype</span></span>'}<input type="file" id="photo" accept="image/*" aria-label="Add your photo"></label>
+  <label>What did you make?<select id="made-dish">${D.map(d=>`<option value="${d.id}" ${d.id===f.dish?'selected':''}>${esc(d.name)}</option>`).join('')}</select></label>
+  <div class="lab" role="group" aria-label="How did it go?">How did it go?<div class="seg">${HOW.map((h,i)=>`<button type="button" class="tog" id="how${i}" data-a="how" data-n="${i}" aria-pressed="${f.how===i}">${h}</button>`).join('')}</div></div>
+  <label>Any tips for the next cook?<textarea id="made-note" rows="3" maxlength="200" placeholder="What would you change?">${esc(f.note)}</textarea></label>
+  <button class="btn full">Post it</button></form></div>`},
+
+ you(){const sv=D.filter(d=>S.saves[d.id]);return head('Your kitchen','Everything you saved, cooked and asked for.')+`<div class="pad">
+  <h2 style="margin-top:8px">Saved</h2>${sv.length?`<div class="saved">${sv.map(d=>`<button data-a="open" data-i="${d.id}" style="background:${d.bg};color:${d.fg}">${pic(d.art)}${esc(d.name)}</button>`).join('')}</div>`:'<div class="empty"><p>Tap Save on a dish and it lands here.</p><button class="btn" style="margin-top:12px" data-a="feed">Find a dish</button></div>'}
+  <h2>You made</h2>${S.makes.length?`<ul>${S.makes.map(makeRow).join('')}</ul>`:'<div class="empty"><p>Nothing yet. Cook something tonight.</p></div>'}
+  <h2>You asked for</h2>${S.reqs.length?`<ul>${S.reqs.map(r=>`<li><b>${esc(r.dish)}</b> from ${esc(r.from)}</li>`).join('')}</ul>`:'<div class="empty"><p>No requests yet.</p><button class="btn" style="margin-top:12px" data-a="spill">Spill it</button></div>'}
+  <p class="sm mid" style="margin-top:32px">This is a prototype. All cooks, restaurants, votes and comments are made up. What you add stays in this browser.</p><button class="btn y" style="margin-top:10px" data-a="reset">Start over</button></div>`}
+};
+const T=[['feed','Tonight','M5 11h14l-1.5 9h-11zM3 11h18M8 7V4M12 7V3M16 7V4'],['spill','Spill it','M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'],['made','I made this','M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.2 3.2 0 1 0 0 6.4a3.2 3.2 0 1 0 0-6.4'],['you','You','M12 4a4 4 0 1 0 0 8a4 4 0 1 0 0-8M4 21c0-5 4-7 8-7s8 2 8 7z']];
+
+function stop(){clearInterval(timer);timer=0;document.querySelectorAll('.playing').forEach(c=>{c.classList.remove('playing');c.querySelector('.bar i').style.width=0})}
+function render(){
+ stop();
+ const h=location.hash.slice(1),d=h.startsWith('dish-')&&dish(h.slice(5)),v=d?'dish':h in V&&h!=='dish'?h:'feed',key=d?h:v;
+ const y=key===last?main.scrollTop:0,f=document.activeElement?.id;
+ main.className=v;main.innerHTML=V[v](d&&d.id);
+ $('nav').innerHTML=T.map(([i,t,p])=>`<button id="n-${i}" data-a="${i}" ${i===v||(d&&i==='feed')?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>${t}</button>`).join('');
+ main.scrollTop=y;last=key;if(f&&$(f))$(f).focus({preventScroll:true});
+}
+const A={
+ feed:()=>go('feed'),spill:()=>go('spill'),made:()=>go('made'),you:()=>go('you'),
+ open:b=>go('dish-'+b.dataset.i),
+ mk:b=>{S.draft.dish=b.dataset.i;save();go('made')},
+ save:b=>{const i=b.dataset.i,on=S.saves[i]=!S.saves[i];b.setAttribute('aria-pressed',on);b.textContent=on?'Saved':'Save';save();toast(on?'Saved to your kitchen':'Removed from saved')},
+ vote:b=>{const i=b.dataset.i;S.votes[i]=!S.votes[i];save();render()},
+ how:b=>{S.draft.how=+b.dataset.n;save();render()},
+ serv:b=>{const i=b.dataset.i;S.serv[i]=Math.min(24,Math.max(1,(S.serv[i]||dish(i).serves)+ +b.dataset.n));save();render()},
+ reset:()=>{S=fresh();save();render();toast('Prototype reset')},
+ play:b=>{const c=b.closest('.card'),was=c.classList.contains('playing');stop();if(was)return;
+  const d=dish(b.dataset.i),cap=c.querySelector('.cap'),bar=c.querySelector('.bar i');let n=0;
+  const tick=()=>{if(n>=d.st.length)return stop();cap.textContent=d.st[n];n++;bar.style.width=n/d.st.length*100+'%'};
+  c.classList.add('playing');tick();timer=setInterval(tick,3200)}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b)});
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='ask-dish')S.ask.dish=t.value;else if(t.id==='ask-from')S.ask.from=t.value;else if(t.id==='made-note')S.draft.note=t.value;else if(t.id==='made-dish')S.draft.dish=t.value;
+ else if(t.dataset.got)(S.got[t.dataset.got]??={})[t.dataset.n]=t.checked;else return;save()});
+document.addEventListener('change',e=>{const t=e.target;if(t.id!=='photo'||!t.files[0])return;
+ const u=URL.createObjectURL(t.files[0]),im=new Image();
+ im.onload=()=>{const k=Math.min(1,700/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);S.draft.img=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(u);save();render()};
+ im.onerror=()=>{URL.revokeObjectURL(u);toast('That photo would not open. Try a JPEG or PNG.')};im.src=u});
+document.addEventListener('submit',e=>{e.preventDefault();
+ if(e.target.id==='askf'){const dish=S.ask.dish.trim(),from=S.ask.from.trim();if(!dish||!from)return toast('Add the dish and who makes it');
+  const id='u'+Date.now();S.reqs.unshift({id,dish,from,n:0});S.votes[id]=true;S.ask={dish:'',from:''};save();render();toast('Request posted, with your vote on it')}
+ else{const f=S.draft;S.makes.unshift({who:'You',dish:f.dish,how:HOW[f.how],note:f.note.trim(),img:f.img});S.draft=fresh().draft;save();go('dish-'+f.dish);toast('Posted! It is on the dish page now')}});
+addEventListener('hashchange',render);
+const start=d=>{let o=d&&d.votes?d:null;if(!o)try{o=JSON.parse(localStorage.getItem('sauce1'))}catch(e){}S={...fresh(),...(o||{})};render()};
+window.claude?.hot?.snapshot?.(()=>S);
+if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

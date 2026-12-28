@@ -1,0 +1,34 @@
+{
+  "expo": {
+    "name": "Spill the Sauce",
+    "slug": "spill-the-sauce",
+    "scheme": "spillthesauce",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "com.spillthesauce.app",
+      "supportsTablet": false,
+      "config": { "usesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "com.spillthesauce.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#D62A15",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#D62A15" }],
+      ["expo-image-picker", {
+        "photosPermission": "Choose a photo of a dish you cooked to share it in Spill the Sauce.",
+        "cameraPermission": false,
+        "microphonePermission": false
+      }]
+    ],
+    "experiments": { "typedRoutes": true }
+  }
+}
