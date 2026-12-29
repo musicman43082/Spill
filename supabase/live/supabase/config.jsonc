@@ -1,0 +1,17 @@
+// Settings for the LIVE project only. Anything not listed here is left alone.
+// Do not push ../../config.jsonc to the live project: it is for local use.
+// templates/code.html is a copy of supabase/templates/code.html (the tool needs it in here). Change both.
+// How to use this: SETUP.md, step 3.
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "spillsauce-live",
+  "auth": {
+    "email": {
+      "otp_length": 6,
+      "template": {
+        "magic_link": { "subject": "Your SpillSauce code", "content_path": "./supabase/templates/code.html" },
+        "confirmation": { "subject": "Your SpillSauce code", "content_path": "./supabase/templates/code.html" }
+      }
+    }
+  }
+}

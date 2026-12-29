@@ -1,7 +1,8 @@
-# Spill the Sauce: Architecture
+# SpillSauce: Architecture
 
 How the pieces fit together, as built on 2026-12-29. For product goals and future features,
-see [PLAN.md](PLAN.md). For setup commands, see [app/README.md](app/README.md).
+see [PLAN.md](PLAN.md). For running it locally, see [app/README.md](app/README.md). For going live,
+see [SETUP.md](SETUP.md).
 
 ## 1. The short version
 
@@ -50,7 +51,7 @@ flowchart LR
 |---|---|
 | App: accounts, recipes, requests, votes, "I made this", saves, reporting, blocking | Built, run locally in the iPhone simulator |
 | Database, access rules, photo storage | Built, running locally in Docker |
-| Live Supabase project and email service | Not set up |
+| Live Supabase project | Database and access rules applied; sign-in waits on an email service |
 | TestFlight / App Store / Google Play builds | Configured, not built |
 | Video, push notifications, Apple/Google sign-in, comments, follows, events, sponsors, membership, website | Planned only |
 
@@ -73,6 +74,7 @@ picture moves.
 | `supabase/migrations/` | Database structure and rules. **The source of truth for the backend** |
 | `supabase/seed.sql` | Made-up sample content, local only |
 | `supabase/config.jsonc`, `supabase/templates/` | Local Supabase settings; sign-in email |
+| `supabase/live/` | The few settings meant for the live project |
 | `prototype/index.html` | Early clickable mockup. Not connected to the app or backend |
 
 ## 3. The app
@@ -225,7 +227,7 @@ their identity. Other people's results on their deleted dishes are removed too.
 
 ## 6. Environments
 
-| | Local | Live (not set up) |
+| | Local | Live (in progress) |
 |---|---|---|
 | Backend | Supabase in Docker, `npm run db` | Hosted Supabase project |
 | App | Expo development server + simulator | EAS cloud build, then TestFlight and the stores |
@@ -241,7 +243,7 @@ in the app or this repository.**
 ### Changing the database
 
 Add a new file to `supabase/migrations/`; do not edit one that has been applied to the live
-project. Test it locally, then apply it with `supabase db push`. People keep old app versions for
+project. Test it locally, then apply it with `supabase db push --remote`. People keep old app versions for
 a while, so changes must continue to work with the previous release.
 
 ## 7. Tests

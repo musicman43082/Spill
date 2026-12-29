@@ -23,7 +23,7 @@ export default function Feed() {
       <Bar style="dark" />
       {!dishes.data?.length && (
         <View style={{ flex: 1, justifyContent: 'center', padding: 18, gap: 16 }}>
-          <T v="h1" style={{ color: C.red }}>Spill the Sauce</T>
+          <T v="h1" style={{ color: C.red }}>SpillSauce</T>
           <Waiting query={dishes} />
           {dishes.isSuccess && (
             <Empty>
@@ -103,7 +103,7 @@ function Card({ dish, height, saved, playing, onToggle, onEnd }: CardProps) {
   return (
     <View style={{ height, backgroundColor: bg, paddingTop: top + 8, paddingHorizontal: 18, paddingBottom: 18, overflow: 'hidden' }}>
       <View style={[s.row, { justifyContent: 'space-between' }]}>
-        <T v="h2" style={{ color: fg }}>Spill the Sauce</T>
+        <T v="h2" style={{ color: fg }}>SpillSauce</T>
         <Btn label="Share a recipe" color={C.white} onPress={gate(() => router.push('/new-dish'))}
           style={{ minHeight: 44, paddingHorizontal: 14 }} />
       </View>

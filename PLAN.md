@@ -1,9 +1,10 @@
-# Spill the Sauce: Plan
+# SpillSauce: Plan
 
 *Columbus, spill the sauce.* A food and cooking social network, starting in Columbus, Ohio.
 
 Drafted 2026-12-28. Items marked **(assumption)** have not been confirmed.
-Working name chosen 2026-12-28, pending trademark clearance. Formerly "Dish Dish".
+Renamed SpillSauce on 2026-12-29 (domain: spillsauce.com), pending trademark clearance.
+Formerly "Spill the Sauce" and "Dish Dish".
 
 ## 1. Product
 
@@ -174,7 +175,7 @@ If founding cooks stop posting during beta, fix that before the public launch.
 
 | Risk | Response |
 |---|---|
-| Name conflict: two food podcasts already use "Spill the Sauce" | USPTO search; attorney reviews podcasts' prior use before branding spend |
+| Name conflict: "Spillt" (recipe app), "Spill" (social app, trademark applied for in 2023), two "Spill the Sauce" food podcasts | USPTO search; attorney reviews all of these before branding spend |
 | App store rejection or delay | Submit in May; reporting, blocking and account deletion built in |
 | Empty feed | Founding cooks and 50+ dishes before launch |
 | Restaurants ignore it | Loop works without them |
@@ -186,7 +187,7 @@ If founding cooks stop posting during beta, fix that before the public launch.
 
 ## 11. Next steps
 
-1. Clear "Spill the Sauce": USPTO search, domain, social handles, attorney review.
+1. Clear "SpillSauce": USPTO search, social handles, attorney review (ask about Spillt and Spill by name).
 2. List the founding cooks and book the first five conversations.
 3. Confirm the technology choices.
 4. Design four phone screens: feed, dish, request, "I made this".

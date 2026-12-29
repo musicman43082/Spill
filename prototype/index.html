@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Spill the Sauce prototype</title>
+<title>SpillSauce prototype</title>
 <meta name="claude:search" content="A tap-through phone app prototype for a local cooking social network. Swipe a full-screen feed of dishes, open recipes, vote on restaurant recipes you want released, and post a photo of what you made. Bold tomato red and mustard look with illustrated food. Similar to a recipe app crossed with a short-video feed.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&family=Shrikhand&display=swap">
@@ -166,7 +166,7 @@ const makeRow=m=>`<li class="make"><div class="ph">${m.img?`<img src="${esc(m.im
 /* ---------- screens ---------- */
 const V={
  feed:()=>D.map(d=>`<section class="card" id="c-${d.id}" style="background:${d.bg};color:${d.fg}">
-  <div class="top"><span class="logo">Spill the Sauce</span><b class="sm">Columbus</b></div>
+  <div class="top"><span class="logo">SpillSauce</span><b class="sm">Columbus</b></div>
   <div class="pic">${pic(d.art)}<button class="play" data-a="play" data-i="${d.id}" aria-label="Play ${esc(d.name)}"><svg viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></svg></button><p class="cap"></p></div>
   <div><div class="bar"><i></i></div>${label(d)}<h1>${esc(d.name)}</h1><p>${esc(d.by)}. ${d.min} min. ${madeN(d)} people made it.</p>
   <div class="row"><button class="btn ${d.bg==='#ffc21a'?'':'y'} grow" data-a="open" data-i="${d.id}">Cook this</button><button class="btn w tog" data-a="save" data-i="${d.id}" aria-pressed="${!!S.saves[d.id]}">${S.saves[d.id]?'Saved':'Save'}</button></div></div>

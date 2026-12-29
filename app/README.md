@@ -1,4 +1,4 @@
-# Spill the Sauce (app)
+# SpillSauce (app)
 
 Expo app for iPhone and Android, with Supabase for accounts, posts and photos.
 
@@ -22,15 +22,7 @@ After changing files in `src/app`, use `npx expo start --clear` if a screen is "
 
 ## Go live
 
-1. Create a project at supabase.com, then from the folder above this one:
-   `npx supabase@3.8.0 login`, `npx supabase@3.8.0 link`, `npx supabase@3.8.0 db push`.
-   Do not add `--include-seed`: seed.sql is made-up sample content.
-2. Authentication > Email templates: paste `supabase/templates/code.html` into both
-   "Magic link" and "Confirm sign up". Set the code length to 6 digits.
-3. Authentication > SMTP: connect an email service, so codes reach people outside your team.
-4. Give the cloud build the live address and publishable key (never the secret key):
-   `npx eas-cli@latest env:create` for `EXPO_PUBLIC_SUPABASE_URL` and
-   `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, in the production environment.
+Follow [SETUP.md](../SETUP.md). It tracks what is done and what is next.
 
 ## Moderation
 

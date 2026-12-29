@@ -8,7 +8,7 @@ import { useAuth } from '../auth';
 import { lines, parseIngredient } from '../logic';
 import { Btn, C, Field, PhotoPicker, T } from '../ui';
 
-const KEY = 'spill-the-sauce/recipe-draft';
+const KEY = 'spillsauce/recipe-draft';
 const BLANK = { name: '', from: '', minutes: '', serves: '', allergens: '', ingredients: '', steps: '' };
 
 export default function NewDish() {
