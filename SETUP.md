@@ -4,7 +4,7 @@ Everything needed to go from "runs on my Mac" to "testers have it on their iPhon
 Last updated 2026-12-29. How the system works: [ARCHITECTURE.md](ARCHITECTURE.md).
 Running it locally: [app/README.md](app/README.md).
 
-**Next action: step 4, test posting and photos on the live backend.**
+**Next action: step 4, post from the iPhone with a real photo, then check it saved on the live backend.**
 
 | Step | Status |
 |---|---|
@@ -12,7 +12,7 @@ Running it locally: [app/README.md](app/README.md).
 | 2. Email service | Done |
 | 3. Sign-in email | Done |
 | 4. Test the live backend | **In progress: sign-in works; posting and photos not tested** |
-| 5. TestFlight | Blocked by step 4 |
+| 5. TestFlight | **Working: builds install on the owner's iPhone. Live posting checks still to do** |
 | 6. Before inviting testers | Not started |
 
 **Never commit or paste into chat:** the Supabase secret key, the database password, or the
@@ -97,18 +97,21 @@ Do not run `npm run test:backend` here. It is for the local database and refuses
 
 ## 5. TestFlight
 
-- [ ] Confirm the bundle ID `com.spillsauce.app`. It is permanent once the app is in App Store Connect
-- [ ] Create an Expo account at https://expo.dev, then from `app/` run `npx eas-cli@latest login`
-- [ ] Add both settings to the **production** environment by running this twice:
+- [x] Confirm the bundle ID `com.spillsauce.app`. It is permanent once the app is in App Store Connect
+- [x] Create an Expo account at https://expo.dev, then from `app/` run `npx eas-cli@latest login`
+- [x] Add both settings to the **production** environment by running this twice:
 
       npx eas-cli@latest env:create
 
   Names: `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-- [ ] Build and upload: `npx testflight`. It asks you to sign in with your Apple developer account
-- [ ] Install it on your own iPhone and repeat the step 4 checks, choosing a real photo
+- [x] Build and upload: `npx testflight`. Run it again for each new version (see [app/README.md](app/README.md))
+- [x] Install it on your own iPhone
+- [ ] Repeat the step 4 checks on the iPhone, choosing a real photo
+- [ ] Test the hands-free sous chef on the iPhone. Voice can't be tested in the simulator
 
 ## 6. Before inviting testers
 
+- [ ] Cook, correct and photograph the 10 starter recipes, or delete them. Their allergen lists are drafts
 - [ ] Publish a privacy policy and terms
 - [ ] Clear the name: trademark search and attorney review. Ask about Spillt (recipe app) and Spill (social app)
 - [ ] Decide who checks reports, and how often. There are no alerts yet

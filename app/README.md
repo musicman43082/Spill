@@ -17,8 +17,36 @@ After changing files in `src/app`, use `npx expo start --clear` if a screen is "
 ## Check it
 
     npm run typecheck
-    npm test                # ingredient parsing and scaling
+    npm test                # ingredients, links and voice commands
     npm run test:backend    # security rules, against local Supabase only
+
+## Expo, and which build to use
+
+[Expo](https://docs.expo.dev) is the toolkit the app is built with: screens, photo picking, read-aloud and
+app settings (`app.json`). Its cloud service, EAS, builds and signs the app and sends it to TestFlight.
+It does not hold our data. Accounts, posts and photos are in Supabase.
+
+| Where | What runs | Database | Voice |
+|---|---|---|---|
+| Simulator | Expo Go, for testing only | Local, on your Mac | No |
+| TestFlight | Our own standalone build | Live | Yes |
+
+**Send a new build to TestFlight:** commit first, then run this in `app/`:
+
+    npx testflight
+
+Build numbers go up by themselves. In the TestFlight app, check the number, such as `0.1.0 (6)`, before testing.
+
+- **Needs a new build:** any change to the app, including text and layout.
+- **Doesn't need one:** content changed in Supabase, such as recipes, sections and Sauce of the Week.
+- Use `npx expo install <package>` to add libraries, so versions match Expo. `react-native-worklets`,
+  `react-native-reanimated` and `react-native-gesture-handler` are pinned: a newer worklets broke two builds.
+
+**On hold (December 2026):**
+
+- **Development build:** our own version of Expo Go that includes voice, so code changes show on an iPhone in
+  seconds. Rebuild it only when native features change.
+- **Over-the-air updates:** would send text, layout and logic fixes to phones without a new TestFlight build.
 
 ## Go live
 
