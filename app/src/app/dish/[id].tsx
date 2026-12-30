@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { authorName, type Dish, madeCount, setSaved, useAction, useDish, useMakes, usePostMenu, useSaved } from '../../api';
+import { authorName, type Dish, madeCount, setSaved, showError, useAction, useDish, useMakes, usePostMenu, useSaved } from '../../api';
 import { useAuth } from '../../auth';
-import { scaleQty } from '../../logic';
+import { scaleQty, siteName } from '../../logic';
 import { Bar, Btn, C, dishColor, MakeRow, More, Pic, s, SourceTag, T, Waiting } from '../../ui';
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/'));
@@ -49,8 +49,17 @@ function DishView({ dish }: { dish: Dish }) {
         <View style={[s.pad, { paddingTop: 16 }]}>
           <SourceTag dish={dish} />
           <T v="h1" style={{ marginTop: 6 }}>{dish.name}</T>
-          <T style={{ color: C.mid }}>{author}. {dish.minutes} min.</T>
+          <T style={{ color: C.mid }}>{author.replace(/\.$/, '')}. {dish.minutes} min.</T>
           <T><T v="bold">Contains:</T> {dish.allergens}</T>
+          {!!dish.source_name && <T><T v="bold">Recipe from:</T> {dish.source_name}</T>}
+          {!!dish.source_url && (
+            <Pressable accessibilityRole="link" hitSlop={10} style={{ alignSelf: 'flex-start' }}
+              onPress={() => { Linking.openURL(dish.source_url!).catch(showError); }}>
+              <T v="bold" style={{ color: C.red, textDecorationLine: 'underline' }}>
+                See the original at {siteName(dish.source_url)}
+              </T>
+            </Pressable>
+          )}
           <View style={[s.row, { marginTop: 16, flexWrap: 'nowrap' }]}>
             <Btn grow label="I made this" 
               onPress={() => router.dismissTo({ pathname: '/made', params: { dish: dish.id } })} />

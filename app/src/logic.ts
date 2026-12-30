@@ -46,6 +46,15 @@ export function parseIngredient(line: string): Ingredient {
     : { qty, unit: '', item: rest };
 }
 
+/** Tidies a pasted link. Returns null unless it is a plain https web address. Matches the database rule. */
+export function cleanUrl(text: string): string | null {
+  const url = text.trim().replace(/^http:\/\//i, 'https://').replace(/^(?!https:\/\/)/i, 'https://');
+  return url.length <= 300 && /^https:\/\/([a-z0-9-]+\.)+[a-z]{2,}([/?#]\S*)?$/i.test(url) ? url : null;
+}
+
+/** "https://www.example.com/pie" -> "example.com", so people can see where a link goes. */
+export const siteName = (url: string) => url.replace(/^https:\/\/(www\.)?/i, '').split(/[/?#]/)[0].toLowerCase();
+
 export const lines = (text: string) => text.split('\n').map((l) => l.trim()).filter(Boolean);
 
 /** Same value for the same id, so a dish keeps its colour everywhere. */

@@ -139,6 +139,26 @@ test('photos go only in your own folder, as JPEGs', async () => {
   assert.equal((await ana.db.storage.from('photos').remove([mine])).data!.length, 1);
 });
 
+test('sections and sources are checked, and only staff set sections and features', async () => {
+  assert.ok((await anon.from('sections').select('slug')).data!.some((s) => s.slug === 'sauces'));
+  const source = { source_name: 'Old cookbook', source_url: 'https://example.com/pie' };
+  const dish = await post(ana, { section: 'sauces', ...source });
+  assert.equal(dish.section, 'sauces');
+  const refused = [
+    { section: 'made-up' },
+    { source_name: 'X site', source_url: 'http://example.com' },
+    { source_name: 'X site', source_url: 'javascript:alert(1)' },
+    { source_name: 'X site', source_url: 'https://good.com@evil.com/' },
+    { source_url: 'https://example.com' },
+  ];
+  for (const extra of refused) {
+    assert.ok((await ana.db.from('dishes').insert({ ...recipe, ...extra })).error, JSON.stringify(extra));
+  }
+  assert.ok((await ana.db.from('sections').insert({ slug: 'mine', name: 'Mine' })).error);
+  assert.ok((await ana.db.from('features').insert({ dish_id: dish.id, prompt: 'Pick me' })).error);
+  assert.equal((await anon.from('features').select('id')).error, null);
+});
+
 test('posting is rate limited', async () => {
   const results = [];
   for (let i = 0; i < 21; i++) {

@@ -128,15 +128,19 @@ erDiagram
   profiles ||--o{ saves : keeps
   profiles ||--o{ blocks : "blocks / is blocked"
   profiles |o--o{ reports : sends
+  sections |o--o{ dishes : groups
+  dishes ||--o{ features : "featured in"
 ```
 
 | Table | Holds |
 |---|---|
 | `profiles` | Display name and role. One per sign-in, created automatically |
 | `requests` | A wanted dish, who makes it, and its vote count |
-| `dishes` | A recipe. Ingredients and steps are JSON lists. `request_id` links it to a request it answers |
+| `dishes` | A recipe. Ingredients and steps are JSON lists. `request_id` links it to a request it answers; `source_name` and `source_url` credit the original |
 | `makes` | An "I made this" result: outcome, note, optional photo |
 | `request_votes`, `saves`, `blocks` | One row per person per item, so nothing counts twice |
+| `sections` | The recipe sections, such as Sauces. Staff only |
+| `features` | Weekly picks such as Sauce of the Week, with start and end dates. Staff only |
 | `reports` | A complaint about a dish, make or request. Points to it by type and ID, not a foreign key |
 
 ### Three layers of protection

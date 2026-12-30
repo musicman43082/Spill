@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { formatQty, lines, parseIngredient, scaleQty } from '../src/logic.ts';
+import { cleanUrl, formatQty, lines, parseIngredient, scaleQty, siteName } from '../src/logic.ts';
 
 test('formats kitchen fractions', () => {
   assert.equal(formatQty(0.75), '¾');
@@ -34,4 +34,13 @@ test('reads ingredients the way people type them', () => {
 
 test('splits steps and drops blank lines', () => {
   assert.deepEqual(lines(' Boil. \n\n Eat.\n'), ['Boil.', 'Eat.']);
+});
+
+test('accepts only plain web links as sources', () => {
+  assert.equal(cleanUrl(' www.example.com/pie '), 'https://www.example.com/pie');
+  assert.equal(cleanUrl('http://example.com'), 'https://example.com');
+  for (const bad of ['pie', 'javascript:alert(1)', 'https://good.com@evil.com/', 'https://a b.com']) {
+    assert.equal(cleanUrl(bad), null, bad);
+  }
+  assert.equal(siteName('https://www.Example.com/pie?x=1'), 'example.com');
 });

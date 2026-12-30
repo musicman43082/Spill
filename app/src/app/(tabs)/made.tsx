@@ -54,7 +54,8 @@ export default function Made() {
           ))}
         </View>
 
-        <Field label="Any tips for the next cook?" placeholder="What would you change?" multiline maxLength={200}
+        <Field label={current?.section === 'sauces' ? 'What did you spill it on?' : 'Any tips for the next cook?'}
+          placeholder={current?.section === 'sauces' ? 'Fries, wings, eggs…' : 'What would you change?'} multiline maxLength={200}
           value={note} onChangeText={setNote} />
         <Btn label="Post it" busy={post.isPending} onPress={submit} style={{ minHeight: 56 }} />
       </View>

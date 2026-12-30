@@ -22,6 +22,9 @@ export type Dish = {
   photo_path: string | null;
   art: string | null;
   is_official: boolean;
+  section: string | null;
+  source_name: string | null;
+  source_url: string | null;
   makes: { count: number }[];
 };
 export type Make = {
@@ -41,6 +44,8 @@ export type Request = {
   vote_count: number;
   answers: { id: string }[];
 };
+export type Section = { slug: string; name: string };
+export type Feature = { id: string; label: string; prompt: string; dish: Dish };
 export type Photo = { uri: string; width: number };
 
 const DISH = '*, author:profiles!dishes_author_id_fkey(display_name), makes(count)';
@@ -66,12 +71,34 @@ export function showError(e: unknown) {
 
 // ---------- reading. Keys include the person, because blocks change what each one sees. ----------
 
-export function useDishes() {
+export function useDishes(section: string | null = null) {
   const { uid } = useAuth();
   return useQuery({
-    queryKey: ['dishes', uid],
+    queryKey: ['dishes', uid, section],
+    queryFn: () => {
+      const all = supabase.from('dishes').select(DISH);
+      return ok<Dish[]>((section ? all.eq('section', section) : all).order('created_at', { ascending: false }).limit(50));
+    },
+  });
+}
+
+export function useSections() {
+  return useQuery({
+    queryKey: ['sections'],
+    queryFn: () => ok<Section[]>(supabase.from('sections').select('slug, name').order('sort')),
+  });
+}
+
+/** The current Sauce of the Week, if any. The database only shows features that are running now. */
+export function useFeature() {
+  const { uid } = useAuth();
+  return useQuery({
+    queryKey: ['feature', uid],
     queryFn: () =>
-      ok<Dish[]>(supabase.from('dishes').select(DISH).order('created_at', { ascending: false }).limit(50)),
+      ok<Feature | null>(
+        supabase.from('features').select(`id, label, prompt, dish:dishes!features_dish_id_fkey!inner(${DISH})`)
+          .order('starts_at', { ascending: false }).limit(1).maybeSingle(),
+      ),
   });
 }
 
@@ -201,7 +228,8 @@ async function insertWithPhoto(table: 'dishes' | 'makes', uid: string, row: obje
   }
 }
 
-export type NewDish = Pick<Dish, 'name' | 'inspired_by' | 'minutes' | 'serves' | 'allergens' | 'ingredients' | 'steps'>
+export type NewDish = Pick<Dish, 'name' | 'inspired_by' | 'minutes' | 'serves' | 'allergens' | 'ingredients' | 'steps'
+  | 'section' | 'source_name' | 'source_url'>
   & { request_id: string | null };
 export const addDish = (i: { uid: string; dish: NewDish; photo: Photo | null }) =>
   insertWithPhoto('dishes', i.uid, i.dish, i.photo);
