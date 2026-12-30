@@ -30,7 +30,7 @@ export default function TabLayout() {
               <Svg width={26} height={26} viewBox="0 0 24 24">
                 <Path
                   d={d}
-                  fill={focused ? C.mustard : 'none'}
+                  fill={focused ? C.gray : 'none'}
                   stroke={color}
                   strokeWidth={2.2}
                   strokeLinecap="round"

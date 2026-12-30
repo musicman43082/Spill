@@ -21,11 +21,11 @@ import { authorName, type Dish, type Make, type Photo, photoUrl, showError, pick
 import { pickIndex } from './logic';
 
 export const C = {
-  red: '#d62a15',
-  mustard: '#ffc21a',
-  ink: '#2b0a10',
-  pink: '#ffe1db',
-  mid: '#75484a',
+  red: '#ba0c2f', // scarlet
+  gray: '#a7b1b7',
+  ink: '#212529',
+  light: '#e9edef', // soft gray, for quiet buttons and panels
+  mid: '#545d64', // small text
   white: '#ffffff',
 };
 
@@ -84,17 +84,17 @@ export function Btn({ label, onPress, busy, color = C.red, selected, grow, outli
 }
 
 const PALETTE = [
-  { bg: '#d62a15', fg: '#ffffff' },
-  { bg: '#ffc21a', fg: '#2b0a10' },
-  { bg: '#ff9a86', fg: '#2b0a10' },
-  { bg: '#f7b4cb', fg: '#2b0a10' },
+  { bg: C.red, fg: C.white },
+  { bg: C.gray, fg: C.ink },
+  { bg: '#3f474d', fg: C.white },
+  { bg: '#d5dbde', fg: C.ink },
 ];
 const ART_COLOR: Record<string, number> = { pasta: 0, dumpling: 1, sandwich: 2, pie: 3 };
 export const dishColor = (d: { id: string; art: string | null }) =>
   PALETTE[ART_COLOR[d.art ?? ''] ?? pickIndex(d.id, PALETTE.length)];
 
 const DROP =
-  '<svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="#fff"/><path d="M200 100C200 100 272 190 272 238A72 72 0 0 1 128 238C128 190 200 100 200 100Z" fill="#d62a15"/><path d="M156 242A44 44 0 0 0 188 282" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/></svg>';
+  '<svg viewBox="0 0 400 400"><circle cx="200" cy="200" r="150" fill="#fff"/><path d="M200 100C200 100 272 190 272 238A72 72 0 0 1 128 238C128 190 200 100 200 100Z" fill="#ba0c2f"/><path d="M156 242A44 44 0 0 0 188 282" stroke="#fff" stroke-width="13" stroke-linecap="round" fill="none"/></svg>';
 
 type PicProps = { photo?: string | null; art?: string | null; label: string };
 /** A real photo if there is one, then sample art, then a plain sauce drop. */
@@ -158,10 +158,10 @@ export function MakeRow({ make, showDish, onMore }: { make: Make; showDish?: boo
   );
 }
 
-export const More = ({ onPress }: { onPress: () => void }) => (
+export const More = ({ onPress, color = C.ink }: { onPress: () => void; color?: string }) => (
   <Pressable testID="more" accessibilityRole="button" accessibilityLabel="More options" onPress={onPress}
     style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}>
-    <T v="bold">•••</T>
+    <T v="bold" style={{ color }}>•••</T>
   </Pressable>
 );
 
@@ -219,11 +219,11 @@ export const s = StyleSheet.create({
   pad: { paddingHorizontal: 18, paddingBottom: 36 },
   h2: { marginTop: 28, marginBottom: 8 },
   make: { flexDirection: 'row', gap: 14, paddingVertical: 12, alignItems: 'center' },
-  thumb: { width: 84, height: 84, borderRadius: 20, overflow: 'hidden', backgroundColor: C.mustard },
-  empty: { backgroundColor: C.pink, borderRadius: 20, padding: 18, gap: 12, alignItems: 'flex-start' },
+  thumb: { width: 84, height: 84, borderRadius: 20, overflow: 'hidden', backgroundColor: C.gray },
+  empty: { backgroundColor: C.light, borderRadius: 20, padding: 18, gap: 12, alignItems: 'flex-start' },
   photo: {
     height: 210, borderRadius: 24, borderWidth: 3, borderStyle: 'dashed', borderColor: C.red,
-    backgroundColor: C.pink, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
+    backgroundColor: C.light, overflow: 'hidden', alignItems: 'center', justifyContent: 'center',
   },
   input: {
     minHeight: 50, borderWidth: 2, borderColor: C.ink, borderRadius: 14, backgroundColor: C.white,

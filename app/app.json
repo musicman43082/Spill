@@ -17,7 +17,7 @@
     "android": {
       "package": "com.spillsauce.app",
       "adaptiveIcon": {
-        "backgroundColor": "#D62A15",
+        "backgroundColor": "#BA0C2F",
         "foregroundImage": "./assets/android-icon-foreground.png"
       }
     },
@@ -29,7 +29,7 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
-          "backgroundColor": "#D62A15"
+          "backgroundColor": "#BA0C2F"
         }
       ],
       [

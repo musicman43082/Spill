@@ -156,9 +156,9 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
       <Bar style="dark" />
       <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 18, flexWrap: 'nowrap' }]}>
         <T v="bold" numberOfLines={1} style={{ flex: 1 }}>{dish.name}</T>
-        <Btn label="Close" color={C.pink} onPress={() => leave(back)} />
+        <Btn label="Close" color={C.light} onPress={() => leave(back)} />
       </View>
-      <View style={{ height: 8, borderRadius: 4, marginHorizontal: 18, marginTop: 12, backgroundColor: C.pink }}
+      <View style={{ height: 8, borderRadius: 4, marginHorizontal: 18, marginTop: 12, backgroundColor: C.light }}
         accessibilityLabel={`Step ${step + 1} of ${last + 1}`}>
         <View style={{ height: 8, borderRadius: 4, width: `${((step + 1) / (last + 1)) * 100}%`, backgroundColor: C.red }} />
       </View>
@@ -168,7 +168,7 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
           const over = t.endsAt <= now;
           return (
             <View key={t.id} style={[s.row, {
-              flexWrap: 'nowrap', borderRadius: 20, padding: 14, backgroundColor: over ? C.red : C.mustard }]}>
+              flexWrap: 'nowrap', borderRadius: 20, padding: 14, backgroundColor: over ? C.red : C.gray }]}>
               <T v="h2" style={{ flex: 1, color: over ? C.white : C.ink }}>
                 {over ? 'Time’s up' : clock((t.endsAt - now) / 1000)}
               </T>
@@ -181,11 +181,11 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
         <T style={{ fontFamily: 'FigtreeBold', fontSize: 26, lineHeight: 36 }}>{text}</T>
         <View style={s.row}>
           {found.map((t) => (
-            <Btn key={t.seconds} label={`Start ${t.label} timer`} color={C.mustard} onPress={() => startTimer(t.seconds)} />
+            <Btn key={t.seconds} label={`Start ${t.label} timer`} color={C.ink} onPress={() => startTimer(t.seconds)} />
           ))}
-          <Btn label={voice.state === 'speaking' ? 'Stop talking' : 'Read it to me'} color={C.pink}
+          <Btn label={voice.state === 'speaking' ? 'Stop talking' : 'Read it to me'} color={C.light}
             onPress={() => (voice.state === 'speaking' ? hush() : read(step))} />
-          <Btn label="Ingredients" color={C.pink} selected={showList} onPress={() => setShowList(!showList)} />
+          <Btn label="Ingredients" color={C.light} selected={showList} onPress={() => setShowList(!showList)} />
         </View>
         {running && <T v="small">Keep SpillSauce open. Timers can’t ring while you’re in another app.</T>}
         {showList && (
@@ -208,7 +208,7 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
         <Btn outline label={voice.on ? 'Turn off hands-free' : 'Go hands-free'} color={C.white} selected={voice.on}
           onPress={() => { toggleVoice().catch(showError); }} />
         <View style={[s.row, { flexWrap: 'nowrap' }]}>
-          <Btn label="Back a step" color={C.pink} onPress={() => go(step - 1)}
+          <Btn label="Back a step" color={C.light} onPress={() => go(step - 1)}
             style={{ opacity: step ? 1 : 0.4 }} />
           {step < last
             ? <Btn grow label="Next step" onPress={() => go(step + 1)} />

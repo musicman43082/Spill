@@ -44,7 +44,7 @@ function Kitchen({ uid, named }: { uid: string; named: boolean }) {
     <>
       <View style={s.row}>
         <Btn label="Share a recipe" onPress={() => router.push(named ? '/new-dish' : '/sign-in')} />
-        <Btn label="Change name" color={C.mustard} onPress={() => router.push('/sign-in')} />
+        <Btn label="Change name" color={C.gray} onPress={() => router.push('/sign-in')} />
       </View>
 
       <T v="h2" style={s.h2}>Saved</T>
@@ -92,14 +92,14 @@ function Kitchen({ uid, named }: { uid: string; named: boolean }) {
       {blocked.data?.map((b) => (
         <View key={b.blocked_id} style={[s.row, { justifyContent: 'space-between' }]}>
           <T v="bold">{b.person?.display_name ?? 'A cook'}</T>
-          <Btn label="Unblock" color={C.pink} onPress={() => free.mutate(b.blocked_id)} />
+          <Btn label="Unblock" color={C.light} onPress={() => free.mutate(b.blocked_id)} />
         </View>
       ))}
 
       <T v="h2" style={s.h2}>Account</T>
       <View style={{ gap: 10 }}>
-        <Btn label="Sign out" color={C.mustard} onPress={signOut} />
-        <Btn label="Delete my account" color={C.pink} busy={remove.isPending} onPress={confirmDelete} />
+        <Btn label="Sign out" color={C.gray} onPress={signOut} />
+        <Btn label="Delete my account" color={C.light} busy={remove.isPending} onPress={confirmDelete} />
       </View>
     </>
   );

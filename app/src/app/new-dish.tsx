@@ -76,7 +76,7 @@ export default function NewDish() {
       contentContainerStyle={{ padding: 24, paddingBottom: 60, gap: 18 }}>
       <StatusBar style="light" />
       <View style={{ alignItems: 'flex-end' }}>
-        <Btn label="Close" color={C.pink} onPress={() => router.back()} />
+        <Btn label="Close" color={C.light} onPress={() => router.back()} />
       </View>
       <T v="h1">Share a recipe</T>
       <PhotoPicker photo={photo} onPick={setPhoto} />

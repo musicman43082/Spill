@@ -63,22 +63,22 @@ function DishView({ dish }: { dish: Dish }) {
           <Btn label="Cook with the sous chef" style={{ marginTop: 16 }}
             onPress={() => router.push({ pathname: '/cook/[id]', params: { id: dish.id, servings } })} />
           <View style={[s.row, { marginTop: 10, flexWrap: 'nowrap' }]}>
-            <Btn grow label="I made this" color={C.mustard}
+            <Btn grow outline label="I made this" color={C.white}
               onPress={() => router.dismissTo({ pathname: '/made', params: { dish: dish.id } })} />
-            <Btn label={saved ? 'Saved' : 'Save'} color={C.pink} selected={saved}
+            <Btn label={saved ? 'Saved' : 'Save'} color={C.light} selected={saved}
               onPress={gate(() => { if (!save.isPending) save.mutate({ id: dish.id, on: !saved }); })} />
           </View>
 
           <T v="h2" style={s.h2}>Ingredients</T>
           <View style={s.row}>
             <T style={{ flex: 1 }}>Serves <T v="bold">{servings}</T></T>
-            <Btn label="−" color={C.pink} onPress={() => change(-1)} style={round} />
-            <Btn label="+" color={C.pink} onPress={() => change(1)} style={round} />
+            <Btn label="−" color={C.light} onPress={() => change(-1)} style={round} />
+            <Btn label="+" color={C.light} onPress={() => change(1)} style={round} />
           </View>
           {dish.ingredients.map(({ qty, unit, item }, i) => (
             <Pressable key={i} accessibilityRole="checkbox" accessibilityState={{ checked: !!got[i] }}
               onPress={() => setGot((g) => ({ ...g, [i]: !g[i] }))}
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, borderBottomWidth: 1, borderColor: C.pink, opacity: got[i] ? 0.45 : 1 }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 50, borderBottomWidth: 1, borderColor: C.light, opacity: got[i] ? 0.45 : 1 }}>
               <View style={{ width: 24, height: 24, borderRadius: 7, borderWidth: 2, borderColor: C.red, backgroundColor: got[i] ? C.red : C.white }} />
               <T style={{ flex: 1, textDecorationLine: got[i] ? 'line-through' : 'none' }}>{item}</T>
               <T v="bold">{scaleQty(qty, servings, dish.serves)} {unit}</T>

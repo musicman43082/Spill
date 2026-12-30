@@ -31,7 +31,7 @@ export default function Spill() {
       <Bar style="light" />
       <Header title="Spill it" sub="Ask for a recipe you crave. The most wanted go to the restaurant." />
       <View style={s.pad}>
-        <View style={{ backgroundColor: C.mustard, borderRadius: 24, padding: 18, gap: 10 }}>
+        <View style={{ backgroundColor: C.gray, borderRadius: 24, padding: 18, gap: 10 }}>
           <Field label="What dish do you want?" value={dish} onChangeText={setDish} maxLength={60} placeholder="Brown butter gnocchi" />
           <Field label="Who makes it?" value={place} onChangeText={setPlace} maxLength={60} placeholder="Restaurant or cook" />
           <Btn label="Spill it" busy={add.isPending} onPress={submit} style={{ marginTop: 6 }} />
@@ -43,11 +43,11 @@ export default function Spill() {
         {requests.data?.map((r) => {
           const voted = !!votes.data?.includes(r.id);
           return (
-            <View key={r.id} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.pink }}>
+            <View key={r.id} style={{ flexDirection: 'row', gap: 14, alignItems: 'center', paddingVertical: 12, borderBottomWidth: 1, borderColor: C.light }}>
               <Pressable testID={`vote-${r.dish}`} accessibilityRole="button" accessibilityState={{ selected: voted }}
                 accessibilityLabel={`Vote for ${r.dish}, ${r.vote_count} votes`}
                 onPress={gate(() => { if (!vote.isPending) vote.mutate({ id: r.id, on: !voted }); })}
-                style={{ width: 66, minHeight: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: voted ? C.red : C.pink }}>
+                style={{ width: 66, minHeight: 58, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: voted ? C.red : C.light }}>
                 <T v="bold" style={{ fontSize: 13, lineHeight: 16, color: voted ? C.white : C.ink }}>▲</T>
                 <T v="bold" style={{ color: voted ? C.white : C.ink }}>{r.vote_count}</T>
               </Pressable>

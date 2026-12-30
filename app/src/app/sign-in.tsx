@@ -47,7 +47,7 @@ export default function SignIn() {
       contentContainerStyle={{ padding: 24, gap: 16 }}>
       <StatusBar style="light" />
       <View style={{ alignItems: 'flex-end' }}>
-        <Btn label="Close" color={C.pink} onPress={() => router.back()} />
+        <Btn label="Close" color={C.light} onPress={() => router.back()} />
       </View>
       {uid ? (
         <>
@@ -66,7 +66,7 @@ export default function SignIn() {
           <Field label="Code" value={code} onChangeText={setCode} keyboardType="number-pad"
             textContentType="oneTimeCode" autoComplete="one-time-code" maxLength={6} autoFocus />
           <Btn label="Sign in" busy={busy} onPress={verify} />
-          <Btn label="Use a different email" color={C.pink} onPress={() => { setSentTo(''); setCode(''); }} />
+          <Btn label="Use a different email" color={C.light} onPress={() => { setSentTo(''); setCode(''); }} />
         </>
       ) : (
         <>

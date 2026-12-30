@@ -39,7 +39,7 @@ export default function Feed() {
       <Bar style="dark" />
       <View style={[s.row, { justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 4 }]}>
         <T v="h2" style={{ color: C.red }}>SpillSauce</T>
-        <Btn label="Share a recipe" color={C.mustard} onPress={gate(() => router.push('/new-dish'))}
+        <Btn label="Share a recipe" onPress={gate(() => router.push('/new-dish'))}
           style={{ minHeight: 44, paddingHorizontal: 14 }} />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }}
@@ -164,20 +164,20 @@ function Card({ dish, feature, height, saved, playing, onToggle, onEnd }: CardPr
       </View>
       <View style={[s.row, { justifyContent: 'space-between', flexWrap: 'nowrap' }]}>
         <View style={{ flexShrink: 1 }}>{feature ? <Tag dark>{feature.label}</Tag> : <SourceTag dish={dish} />}</View>
-        <More onPress={() => menu({ type: 'dish', id: dish.id, authorId: dish.author_id, author, photo: dish.photo_path })} />
+        <More color={fg} onPress={() => menu({ type: 'dish', id: dish.id, authorId: dish.author_id, author, photo: dish.photo_path })} />
       </View>
       <T v="h1" style={{ color: fg, marginTop: 2 }}>{dish.name}</T>
       <T style={{ color: fg }}>
         {feature ? feature.prompt : `${author.replace(/\.$/, '')}. ${dish.minutes} min.`} Made {madeCount(dish)} {madeCount(dish) === 1 ? 'time' : 'times'}.
       </T>
       <View style={[s.row, { marginTop: 14, flexWrap: 'nowrap' }]}>
-        <Btn grow label="Cook this" color={bg === C.mustard ? C.red : C.mustard}
+        <Btn grow label="Cook this" color={bg === C.red ? C.white : C.red}
           onPress={() => router.push({ pathname: '/dish/[id]', params: { id: dish.id } })} />
         {feature ? (
-          <Btn label="I made this" color={C.white}
+          <Btn label="I made this" color={bg === C.red ? C.gray : C.white}
             onPress={() => router.push({ pathname: '/made', params: { dish: dish.id } })} />
         ) : (
-          <Btn label={saved ? 'Saved' : 'Save'} color={C.white} selected={saved}
+          <Btn label={saved ? 'Saved' : 'Save'} color={bg === C.red ? C.gray : C.white} selected={saved}
             onPress={gate(() => { if (!save.isPending) save.mutate({ id: dish.id, on: !saved }); })} />
         )}
       </View>
