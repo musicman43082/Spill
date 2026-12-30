@@ -43,6 +43,7 @@ export default function RootLayout() {
         {ready && (
           <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.white } }}>
             <Stack.Screen name="sign-in" options={{ presentation: 'modal' }} />
+            <Stack.Screen name="cook/[id]" options={{ gestureEnabled: false }} />
             <Stack.Screen name="new-dish" options={{ presentation: 'modal', gestureEnabled: false }} />
           </Stack>
         )}

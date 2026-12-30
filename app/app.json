@@ -37,7 +37,14 @@
         {
           "photosPermission": "Choose a photo of a dish you cooked to share it in SpillSauce.",
           "cameraPermission": false,
-          "microphonePermission": false
+          "microphonePermission": "SpillSauce listens for cooking commands like \"next\" while hands-free mode is on. It doesn't save recordings."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "SpillSauce listens for cooking commands like \"next\" while hands-free mode is on. It doesn't save recordings.",
+          "speechRecognitionPermission": "SpillSauce turns what you say into cooking commands like \"next\" and \"start the timer\"."
         }
       ]
     ],

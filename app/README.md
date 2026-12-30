@@ -49,3 +49,15 @@ Keep the `sauces` slug: the app uses it to ask "What did you spill it on?"
 
 Upcoming picks stay hidden until they start. If two overlap, the one that started last shows. If none
 is running, the app shows the normal feed.
+
+## Sous chef (guided cooking)
+
+`src/app/cook/[id].tsx` is the screen, `src/voice.ts` handles the microphone and talking, and `src/cook.ts`
+decides what a phrase means. To teach it a new phrase, change `parseCommand` and add the phrase to `tests/cook.test.ts`.
+
+- **Voice needs a TestFlight or development build.** Expo Go has no speech recognition, so only the buttons work there.
+- Listening pauses while it talks, so it can't be interrupted by voice. Tap **Stop talking** instead.
+- Speech is recognized on the phone when the phone supports it. Otherwise Apple's or Google's speech service is used.
+  Nothing is sent to our servers.
+- Timers only ring while the app is open. Ringing in the background would need notifications.
+- It only knows fixed commands. Open questions, such as substitutions, would need an AI service.

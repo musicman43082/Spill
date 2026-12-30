@@ -60,10 +60,12 @@ function DishView({ dish }: { dish: Dish }) {
               </T>
             </Pressable>
           )}
-          <View style={[s.row, { marginTop: 16, flexWrap: 'nowrap' }]}>
-            <Btn grow label="I made this" 
+          <Btn label="Cook with the sous chef" style={{ marginTop: 16 }}
+            onPress={() => router.push({ pathname: '/cook/[id]', params: { id: dish.id, servings } })} />
+          <View style={[s.row, { marginTop: 10, flexWrap: 'nowrap' }]}>
+            <Btn grow label="I made this" color={C.mustard}
               onPress={() => router.dismissTo({ pathname: '/made', params: { dish: dish.id } })} />
-            <Btn label={saved ? 'Saved' : 'Save'} color={C.mustard} selected={saved}
+            <Btn label={saved ? 'Saved' : 'Save'} color={C.pink} selected={saved}
               onPress={gate(() => { if (!save.isPending) save.mutate({ id: dish.id, on: !saved }); })} />
           </View>
 
