@@ -10,7 +10,9 @@
     "ios": {
       "bundleIdentifier": "com.spillsauce.app",
       "supportsTablet": false,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.spillsauce.app",
@@ -22,13 +24,31 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#D62A15" }],
-      ["expo-image-picker", {
-        "photosPermission": "Choose a photo of a dish you cooked to share it in SpillSauce.",
-        "cameraPermission": false,
-        "microphonePermission": false
-      }]
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 180,
+          "backgroundColor": "#D62A15"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Choose a photo of a dish you cooked to share it in SpillSauce.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f6190ff4-89b8-430a-b458-58655de00220"
+      }
+    },
+    "owner": "musicman43081"
   }
 }
