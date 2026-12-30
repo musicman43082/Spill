@@ -113,7 +113,9 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
       case 'ingredients':
         setShowList(true);
         return say(dish.ingredients.map((i) => sayIngredient(i, servings, dish.serves)).join('. '));
-      case 'stop': return ringing.length ? clearTimers(ringing) : undefined;
+      case 'stop':
+        hush();
+        return ringing.length ? clearTimers(ringing) : undefined;
       case 'quiet':
         voice.turnOff();
         return say('Okay, I’ll stop listening.');
@@ -142,11 +144,11 @@ function Cook({ dish, servings }: { dish: Dish; servings: number }) {
 
   const toggleVoice = async () => {
     if (voice.on) return voice.turnOff();
-    if (await voice.turnOn()) say(`I’m listening. Say next, repeat, or start the timer. Step ${step + 1}. ${text}`);
+    if (await voice.turnOn()) say(`I’m listening. Step ${step + 1}. ${text}`);
   };
 
-  const status = voice.state === 'speaking' ? 'Talking…'
-    : voice.state === 'listening' ? (heard ? `Listening. I heard “${heard}”` : 'Listening. Try “next”')
+  const status = voice.state === 'speaking' ? (voice.on ? 'Talking. Say “stop”, “next” or “back” any time' : 'Talking…')
+    : voice.state === 'listening' ? (heard ? `Listening. I heard “${heard}”` : 'Listening. Try “next”, “back” or “repeat”')
     : 'Hands-free is off';
 
   return (

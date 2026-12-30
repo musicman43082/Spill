@@ -3,16 +3,22 @@ import * as Speech from 'expo-speech';
 import type { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import { newWords, parseCommand, parseInterruption } from './cook';
 
 // Expo Go does not include speech recognition, and importing it there would crash. Buttons still work without it.
 const mic: typeof ExpoSpeechRecognitionModule | null = requireOptionalNativeModule('ExpoSpeechRecognition')
   ? require('expo-speech-recognition').ExpoSpeechRecognitionModule
   : null;
 
-const PHRASES = ['next', 'next step', 'go back', 'repeat', 'start the timer', 'cancel the timer', 'how much', 'how long is left', 'sous chef'];
+const PHRASES = ['next', 'next step', 'back', 'go back', 'stop', 'repeat', 'start the timer', 'cancel the timer',
+  'how much', 'how long is left', 'sous chef'];
 /** Act once the words stop changing, because in a noisy kitchen the phone may never hear silence. */
 const SETTLE_MS = 900;
+/** Quicker for commands that are already complete, such as "next". */
+const QUICK_MS = 450;
 const RESTART_MS = 300;
+/** The last of its own words can arrive a moment after it stops talking. */
+const ECHO_MS = 500;
 
 /**
  * iOS mutes ordinary app sound when the phone is on silent. Playback audio, as podcast apps use, is still heard,
@@ -31,8 +37,9 @@ function playAloud(on: boolean) {
 export type VoiceState = 'off' | 'listening' | 'speaking';
 
 /**
- * Hands-free voice. Listens for one short phrase at a time, and stops listening while it talks
- * so it never answers itself. Uses on-device recognition when the phone supports it.
+ * Hands-free voice. The microphone stays open while it talks, so "stop", "next" and "back" can interrupt.
+ * Two things keep it from answering itself: the phone filters out its own sound, and `parseInterruption`
+ * ignores the words being spoken. Uses on-device recognition when the phone supports it.
  */
 export function useVoice(onHeard: (text: string) => void) {
   const [on, setOn] = useState(false);
@@ -43,23 +50,34 @@ export function useVoice(onHeard: (text: string) => void) {
 
   // The microphone reports back at any time, so its state lives here rather than in React state.
   const live = useRef({
-    want: false, active: false, talking: false, micAudio: false, speech: 0, failures: 0, text: '',
+    want: false, // hands-free is on
+    active: false, // the microphone is starting or running
+    ready: false, // it has started, and its results belong to the current phrase
+    speech: 0, // which speech is current; older ones are ignored
+    saying: '', // the words being spoken, or just spoken
+    text: '', // everything heard since the microphone started
+    before: '', // the part of that already dealt with
+    failures: 0,
     settle: undefined as ReturnType<typeof setTimeout> | undefined,
     restart: undefined as ReturnType<typeof setTimeout> | undefined,
     talk: undefined as ReturnType<typeof setTimeout> | undefined,
+    whenReady: undefined as (() => void) | undefined, // speech waiting for the microphone to open
+    echo: undefined as ReturnType<typeof setTimeout> | undefined,
   }).current;
 
   const listen = useCallback((delay = RESTART_MS) => {
     clearTimeout(live.restart);
     live.restart = setTimeout(() => {
-      if (!mic || !live.want || live.active || live.talking || AppState.currentState === 'background') return;
+      if (!mic || !live.want || live.active || AppState.currentState === 'background') return;
       live.active = true;
       live.text = '';
+      live.before = '';
       try {
         mic.start({
-          lang: 'en-US', interimResults: true, maxAlternatives: 1, continuous: false,
+          lang: 'en-US', interimResults: true, maxAlternatives: 1,
+          continuous: true, // Otherwise it stops after 3 quiet seconds, and misses words while restarting.
           contextualStrings: PHRASES, requiresOnDeviceRecognition: mic.supportsOnDeviceRecognition(),
-          iosTaskHint: 'confirmation',
+          iosTaskHint: 'confirmation', iosVoiceProcessingEnabled: true,
           iosCategory: { category: 'playAndRecord', categoryOptions: ['defaultToSpeaker', 'allowBluetooth'], mode: 'default' },
         });
       } catch {
@@ -71,53 +89,60 @@ export function useVoice(onHeard: (text: string) => void) {
     }, delay);
   }, [live]);
 
-  const pause = useCallback(() => {
+  /** Closes the microphone. If hands-free is still on, it opens again with a clean slate. */
+  const closeMic = useCallback(() => {
     clearTimeout(live.settle);
     clearTimeout(live.restart);
+    live.ready = false;
     live.text = '';
+    live.before = '';
     if (live.active) mic?.abort();
+  }, [live]);
+
+  const doneTalking = useCallback(() => {
+    setSpeaking(false);
+    clearTimeout(live.echo);
+    live.echo = setTimeout(() => {
+      live.saying = '';
+      live.before = live.text;
+      if (!live.want) playAloud(false); // Give music its volume back.
+    }, ECHO_MS);
   }, [live]);
 
   const hush = useCallback(() => {
     live.speech += 1; // Anything the old speech reports from now on is ignored.
     clearTimeout(live.talk);
-    live.talking = false;
-    setSpeaking(false);
+    live.whenReady = undefined;
     Speech.stop();
-    if (live.want) listen();
-    else live.talk = setTimeout(() => playAloud(false), RESTART_MS); // Give music its volume back.
-  }, [listen, live]);
+    doneTalking();
+  }, [doneTalking, live]);
 
   const say = useCallback((text: string) => {
     const id = ++live.speech;
     clearTimeout(live.talk);
+    clearTimeout(live.echo);
     Speech.stop();
-    live.talking = true;
+    live.saying = text;
     setSpeaking(true);
-    const wait = live.active ? RESTART_MS : 50; // Let the microphone close first.
-    pause();
-    const finished = () => {
-      if (id !== live.speech) return;
-      live.talking = false;
-      setSpeaking(false);
-      if (live.want) listen();
-      else playAloud(false);
-    };
-    live.talk = setTimeout(() => {
-      // The first words of hands-free come before the microphone has set its own audio mode.
-      if (!live.want || !live.micAudio) {
-        playAloud(true);
-        live.micAudio = false;
-      }
+    const finished = () => { if (id === live.speech) doneTalking(); };
+    const speak = () => {
+      if (!live.want) playAloud(true);
       Speech.speak(text, { language: 'en-US', onDone: finished, onStopped: finished, onError: finished });
-    }, wait);
-  }, [listen, live, pause]);
+    };
+    // Opening or closing the microphone changes the phone's audio mode, so let that finish first.
+    const settled = live.want ? live.ready : !live.active;
+    live.talk = setTimeout(speak, settled ? 50 : live.want ? 1500 : RESTART_MS);
+    live.whenReady = settled || !live.want ? undefined : () => {
+      clearTimeout(live.talk);
+      live.talk = setTimeout(speak, 50);
+    };
+  }, [doneTalking, live]);
 
   const turnOff = useCallback(() => {
     live.want = false;
     setOn(false);
-    pause();
-  }, [live, pause]);
+    closeMic();
+  }, [closeMic, live]);
 
   /** Asks for permission the first time. Returns whether voice is now on. */
   const turnOn = useCallback(async () => {
@@ -134,29 +159,45 @@ export function useVoice(onHeard: (text: string) => void) {
     live.want = true;
     live.failures = 0;
     setOn(true);
+    listen(0);
     return true;
-  }, [live]);
+  }, [listen, live]);
 
   useEffect(() => {
-    const use = () => {
+    const use = (text: string, final: boolean) => {
       clearTimeout(live.settle);
-      const text = live.text.trim();
-      live.text = '';
-      if (!text || live.talking || !live.want) return;
+      if (!text || !live.want) return;
+      if (final && !parseCommand(text)) {
+        live.text = ''; // Just chatter. The phone starts a new sentence by itself.
+        live.before = '';
+      } else closeMic(); // Cut this sentence off here, so it can't be acted on twice.
       heard.current(text);
-      if (live.active) mic?.abort(); // Start clean for the next phrase.
     };
     const subs = mic ? [
+      mic.addListener('start', () => {
+        live.ready = true;
+        live.whenReady?.();
+        live.whenReady = undefined;
+      }),
       mic.addListener('result', ({ results, isFinal }) => {
-        if (live.talking || !live.want) return;
-        const text = results[0]?.transcript ?? '';
+        if (!live.ready || !live.want) return;
+        const all = results[0]?.transcript.trim() ?? '';
         live.failures = 0;
-        if (text && text !== live.text) {
-          live.text = text;
-          clearTimeout(live.settle);
-          live.settle = setTimeout(use, SETTLE_MS);
+        if (live.saying) {
+          live.text = isFinal ? '' : all;
+          const command = parseInterruption(all, live.saying);
+          if (command) use(command === 'quiet' ? 'stop listening' : command, false);
+          return;
         }
-        if (isFinal) use();
+        if (all && all !== live.text) {
+          live.text = all;
+          const text = newWords(live.before, all);
+          const type = parseCommand(text)?.type;
+          const quick = type === 'next' || type === 'back' || type === 'repeat' || type === 'stop';
+          clearTimeout(live.settle);
+          live.settle = setTimeout(() => use(text, false), quick ? QUICK_MS : SETTLE_MS);
+        }
+        if (isFinal) use(newWords(live.before, all), true);
       }),
       mic.addListener('error', ({ error }) => {
         if (error === 'aborted' || error === 'no-speech' || error === 'speech-timeout') return;
@@ -164,17 +205,17 @@ export function useVoice(onHeard: (text: string) => void) {
         const refused = error === 'not-allowed' || error === 'service-not-allowed' || error === 'language-not-supported';
         if (refused || live.failures >= 5) {
           turnOff();
-          setProblem('Voice stopped working. Tap to try again, or use the buttons.');
+          setProblem(`Voice stopped working (${error}). Tap to try again, or use the buttons.`);
         }
       }),
-      mic.addListener('start', () => { live.micAudio = true; }),
       mic.addListener('end', () => {
         live.active = false;
-        listen(RESTART_MS * (1 + live.failures * 3));
+        live.ready = false;
+        listen(live.failures ? RESTART_MS * 3 * live.failures : 80);
       }),
     ] : [];
     const app = AppState.addEventListener('change', (state) => {
-      if (state === 'background') { hush(); pause(); }
+      if (state === 'background') { hush(); closeMic(); }
       if (state === 'active') listen();
     });
     return () => {
@@ -183,12 +224,13 @@ export function useVoice(onHeard: (text: string) => void) {
       live.want = false;
       live.active = false;
       live.speech += 1;
-      [live.settle, live.restart, live.talk].forEach(clearTimeout);
+      live.whenReady = undefined;
+      [live.settle, live.restart, live.talk, live.echo].forEach(clearTimeout);
       mic?.abort();
       Speech.stop();
       setTimeout(() => playAloud(false), RESTART_MS);
     };
-  }, [hush, listen, live, pause, turnOff]);
+  }, [closeMic, hush, listen, live, turnOff]);
 
   const state: VoiceState = speaking ? 'speaking' : on ? 'listening' : 'off';
   return { on, state, problem, say, hush, turnOn, turnOff };

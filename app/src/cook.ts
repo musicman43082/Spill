@@ -36,6 +36,32 @@ function spokenSeconds(text: string): number | null {
   return total > 0 && total <= 86_400 ? Math.round(total) : null;
 }
 
+const plainWords = (text: string) =>
+  text.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean);
+
+/**
+ * Finds a command said over the sous chef's own voice. The microphone may pick that voice up too, so words
+ * it is saying right now don't count. Only commands that make sense as an interruption are accepted.
+ */
+export function parseInterruption(heard: string, speaking: string): 'stop' | 'next' | 'back' | 'repeat' | 'quiet' | null {
+  const own = new Set(plainWords(speaking));
+  const fresh = plainWords(heard).filter((w) => !own.has(w));
+  if (fresh.length <= 5) {
+    for (const size of [3, 2, 1]) {
+      const type = fresh.length >= size ? parseCommand(fresh.slice(-size).join(' '))?.type : undefined;
+      if (type === 'next' || type === 'back' || type === 'repeat' || type === 'quiet') return type;
+      if (type === 'stop' || type === 'cancelTimer') return 'stop';
+    }
+  }
+  return fresh.includes('stop') ? 'stop' : null;
+}
+
+/** What was said since `before` was heard. The phone keeps adding to one long sentence, or starts a new one. */
+export function newWords(before: string, now: string): string {
+  const [old, all] = [plainWords(before), now.trim().split(/\s+/)];
+  return old.length && all.length >= old.length && plainWords(now)[0] === old[0] ? all.slice(old.length).join(' ') : now.trim();
+}
+
 /** Turns what was heard into a command. Null means "not for me": long chatter, or nothing we know. */
 export function parseCommand(heard: string): Command | null {
   let text = digits(heard.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9. ]|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim());
@@ -46,7 +72,7 @@ export function parseCommand(heard: string): Command | null {
 
   const is = (pattern: string) => new RegExp(`^(?:${pattern})$`).test(text);
   if (is('(?:go to )?(?:the )?next(?: step| one)?|keep going|continue|move on|whats next|what is next')) return { type: 'next' };
-  if (is('(?:go )?back(?: a step| 1 step)?|(?:go to )?(?:the )?(?:previous|last) step')) return { type: 'back' };
+  if (is('(?:go )?back(?: a step| 1 step)?|(?:go to )?(?:the )?(?:previous|last)(?: step| one)?|go backwards?')) return { type: 'back' };
   if (is('(?:repeat|say)(?: that| it| the step)?(?: again)?|read (?:that|it)(?: again)?|(?:come )?again|what was that')) return { type: 'repeat' };
   const step = /^(?:go to |skip to |read )?step (\d+)$/.exec(text);
   if (step) return { type: 'step', step: +step[1] };
@@ -60,7 +86,7 @@ export function parseCommand(heard: string): Command | null {
   if (much) return { type: 'howMuch', item: much[1].replace(/^(?:of )?the /, '') };
   if (is('(?:read |list |what are )?(?:me )?(?:the )?ingredients|what do i need')) return { type: 'ingredients' };
   if (is('stop listening|turn off(?: voice| the mic| the microphone)?')) return { type: 'quiet' };
-  if (is('stop|got it|be quiet|quiet')) return { type: 'stop' };
+  if (is('stop(?: talking| it| there)?|got it|be quiet|quiet|shush|shut up|enough')) return { type: 'stop' };
   if (is('(?:im|we are|were|i am|all) (?:done|finished)|finish(?: cooking)?')) return { type: 'done' };
   return is('help|what can i say') || called ? { type: 'help' } : null;
 }

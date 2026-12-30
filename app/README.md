@@ -84,7 +84,8 @@ is running, the app shows the normal feed.
 decides what a phrase means. To teach it a new phrase, change `parseCommand` and add the phrase to `tests/cook.test.ts`.
 
 - **Voice needs a TestFlight or development build.** Expo Go has no speech recognition, so only the buttons work there.
-- Listening pauses while it talks, so it can't be interrupted by voice. Tap **Stop talking** instead.
+- It listens while it talks, but only for "stop", "next", "back", "repeat" and "stop listening". Words in the step
+  it is reading don't count, so it doesn't answer itself.
 - Speech is recognized on the phone when the phone supports it. Otherwise Apple's or Google's speech service is used.
   Nothing is sent to our servers.
 - Read-aloud is meant to play even when the iPhone is on silent. The simulator has no silent mode, so test sound on a phone.
