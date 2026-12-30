@@ -4,14 +4,14 @@ Everything needed to go from "runs on my Mac" to "testers have it on their iPhon
 Last updated 2026-12-29. How the system works: [ARCHITECTURE.md](ARCHITECTURE.md).
 Running it locally: [app/README.md](app/README.md).
 
-**Next action: step 2, connect an email service.** Live sign-in is blocked until then.
+**Next action: step 4, test posting and photos on the live backend.**
 
 | Step | Status |
 |---|---|
 | 1. Live database | Done |
-| 2. Email service | **In progress: domain bought; needs a Resend account** |
-| 3. Sign-in email | Blocked by step 2 |
-| 4. Test the live backend | Blocked by step 3 |
+| 2. Email service | Done |
+| 3. Sign-in email | Done |
+| 4. Test the live backend | **In progress: sign-in works; posting and photos not tested** |
 | 5. TestFlight | Blocked by step 4 |
 | 6. Before inviting testers | Not started |
 
@@ -21,11 +21,11 @@ are safe to share.
 
 ## 1. Live database (done)
 
-- [x] Create the Supabase project `SpillTheSauce` (Oregon, `us-west-2`)
+- [x] Create the Supabase project `SpillSauce` (Oregon, `us-west-2`)
 - [x] Sign in and link this folder to it
 - [x] Apply the database setup: 8 tables, access rules, photo storage
 - [x] Check that signed-out visitors can read posts but cannot write or see private tables
-- [ ] Delete the unused project, `SpillTheSauce West`
+- [ ] Delete the unused earlier project, `SpillTheSauce`
 
 To apply a later database change, run these from the top folder. Preview first:
 
@@ -35,36 +35,38 @@ To apply a later database change, run these from the top folder. Preview first:
 **Always include `--remote`.** Without it, this version changes the local database instead.
 Never add `--include-seed`: the seed file is made-up sample content.
 
-## 2. Email service
+## 2. Email service (done)
+
+How it works and how to fix problems: [MAILGUIDE.md](MAILGUIDE.md).
 
 Supabase's free plan does not allow custom sign-in emails until you connect your own email
 service, and its built-in email reaches only members of your Supabase team.
 
 - [x] Buy a domain: `spillsauce.com`
-- [ ] Create an account at https://resend.com and add `spillsauce.com`
-- [ ] Copy the DNS records Resend shows to the company you bought the domain from
-- [ ] Wait for Resend to mark the domain verified (minutes to hours)
-- [ ] Create a Resend API key with sending access only
-- [ ] In Supabase, open **Authentication > Emails > SMTP Settings**, turn on custom SMTP, and enter:
+- [x] Create an account at https://resend.com and add `mail.spillsauce.com`
+- [x] Copy the DNS records Resend shows to the company you bought the domain from
+- [x] Wait for Resend to mark the domain verified (minutes to hours)
+- [x] Create a Resend API key with sending access only, limited to `mail.spillsauce.com`
+- [x] In Supabase, open **Authentication > Emails > SMTP Settings**, turn on custom SMTP, and enter:
 
 | Field | Value |
 |---|---|
-| Sender email | `hello@spillsauce.com` |
+| Sender email | `hello@mail.spillsauce.com` |
 | Sender name | SpillSauce |
 | Host | `smtp.resend.com` |
 | Port | `465` |
 | Username | `resend` |
 | Password | The Resend API key |
 
-- [ ] Check the hourly email limit in **Authentication > Rate Limits** and raise it before a large invite
+- [ ] Check the hourly email limit (currently 30) in **Authentication > Rate Limits** and raise it before a large invite
 
-## 3. Sign-in email
+## 3. Sign-in email (done)
 
-The app needs a 6-digit code. The live project currently uses 8 digits and different wording.
+The app needs a 6-digit code. New Supabase projects use 8 digits and different wording.
 The right settings are in `supabase/live/supabase/config.jsonc`, separate from the local settings.
 
-- [ ] Find the project ref: `npx supabase@3.8.0 projects list`
-- [ ] Preview, then apply. Expect changes only to the code length and the two emails:
+- [x] Find the project ref: `npx supabase@3.8.0 projects list`
+- [x] Preview, then apply. Expect changes only to the code length and the two emails:
 
       npx supabase@3.8.0 config diff --workdir supabase/live --remote=<project-ref>
       npx supabase@3.8.0 config push --workdir supabase/live --remote=<project-ref>
@@ -76,14 +78,17 @@ settings, which turn off email confirmation, among other things.
 
 ## 4. Test the live backend
 
-- [ ] Start the app against the live project. This leaves `app/.env.local` pointed at your Mac:
+- [x] Start the app against the live project. This leaves `app/.env.local` pointed at your Mac:
 
       cd app
       EXPO_PUBLIC_SUPABASE_URL=<project URL> \
       EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<publishable key> \
-      npx expo start --clear
+      npx expo start --clear --no-dev --minify --port 8082
 
-- [ ] Sign in with an emailed code, using an address outside your Supabase team
+  `--no-dev` turns off the developer inspector, which can open while you type in the simulator
+
+- [x] Sign in with an emailed code
+- [ ] Sign in with a second address that is not on your Supabase team
 - [ ] Post a recipe with a photo, request a dish, vote, and post an "I made this"
 - [ ] Try report, block and delete, which have not been tested on screen yet
 - [ ] Delete the test account and confirm its posts and photos are gone
