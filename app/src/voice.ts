@@ -2,7 +2,7 @@ import { requireOptionalNativeModule } from 'expo';
 import * as Speech from 'expo-speech';
 import type { ExpoSpeechRecognitionModule } from 'expo-speech-recognition';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 // Expo Go does not include speech recognition, and importing it there would crash. Buttons still work without it.
 const mic: typeof ExpoSpeechRecognitionModule | null = requireOptionalNativeModule('ExpoSpeechRecognition')
@@ -13,6 +13,20 @@ const PHRASES = ['next', 'next step', 'go back', 'repeat', 'start the timer', 'c
 /** Act once the words stop changing, because in a noisy kitchen the phone may never hear silence. */
 const SETTLE_MS = 900;
 const RESTART_MS = 300;
+
+/**
+ * iOS mutes ordinary app sound when the phone is on silent. Playback audio, as podcast apps use, is still heard,
+ * and turns music down while it talks. Once the microphone has started, its own audio mode is heard too.
+ */
+function playAloud(on: boolean) {
+  if (!mic || Platform.OS !== 'ios') return;
+  try {
+    if (on) mic.setCategoryIOS({ category: 'playback', categoryOptions: ['duckOthers'], mode: 'spokenAudio' });
+    mic.setAudioSessionActiveIOS(on, { notifyOthersOnDeactivation: true });
+  } catch {
+    // Sound is a bonus here: the step is always on screen.
+  }
+}
 
 export type VoiceState = 'off' | 'listening' | 'speaking';
 
@@ -29,7 +43,7 @@ export function useVoice(onHeard: (text: string) => void) {
 
   // The microphone reports back at any time, so its state lives here rather than in React state.
   const live = useRef({
-    want: false, active: false, talking: false, speech: 0, failures: 0, text: '',
+    want: false, active: false, talking: false, micAudio: false, speech: 0, failures: 0, text: '',
     settle: undefined as ReturnType<typeof setTimeout> | undefined,
     restart: undefined as ReturnType<typeof setTimeout> | undefined,
     talk: undefined as ReturnType<typeof setTimeout> | undefined,
@@ -70,7 +84,8 @@ export function useVoice(onHeard: (text: string) => void) {
     live.talking = false;
     setSpeaking(false);
     Speech.stop();
-    listen();
+    if (live.want) listen();
+    else live.talk = setTimeout(() => playAloud(false), RESTART_MS); // Give music its volume back.
   }, [listen, live]);
 
   const say = useCallback((text: string) => {
@@ -85,9 +100,15 @@ export function useVoice(onHeard: (text: string) => void) {
       if (id !== live.speech) return;
       live.talking = false;
       setSpeaking(false);
-      listen();
+      if (live.want) listen();
+      else playAloud(false);
     };
     live.talk = setTimeout(() => {
+      // The first words of hands-free come before the microphone has set its own audio mode.
+      if (!live.want || !live.micAudio) {
+        playAloud(true);
+        live.micAudio = false;
+      }
       Speech.speak(text, { language: 'en-US', onDone: finished, onStopped: finished, onError: finished });
     }, wait);
   }, [listen, live, pause]);
@@ -146,6 +167,7 @@ export function useVoice(onHeard: (text: string) => void) {
           setProblem('Voice stopped working. Tap to try again, or use the buttons.');
         }
       }),
+      mic.addListener('start', () => { live.micAudio = true; }),
       mic.addListener('end', () => {
         live.active = false;
         listen(RESTART_MS * (1 + live.failures * 3));
@@ -164,6 +186,7 @@ export function useVoice(onHeard: (text: string) => void) {
       [live.settle, live.restart, live.talk].forEach(clearTimeout);
       mic?.abort();
       Speech.stop();
+      setTimeout(() => playAloud(false), RESTART_MS);
     };
   }, [hush, listen, live, pause, turnOff]);
 

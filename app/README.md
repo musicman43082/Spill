@@ -87,5 +87,6 @@ decides what a phrase means. To teach it a new phrase, change `parseCommand` and
 - Listening pauses while it talks, so it can't be interrupted by voice. Tap **Stop talking** instead.
 - Speech is recognized on the phone when the phone supports it. Otherwise Apple's or Google's speech service is used.
   Nothing is sent to our servers.
+- Read-aloud is meant to play even when the iPhone is on silent. The simulator has no silent mode, so test sound on a phone.
 - Timers only ring while the app is open. Ringing in the background would need notifications.
 - It only knows fixed commands. Open questions, such as substitutions, would need an AI service.
