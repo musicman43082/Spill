@@ -1,7 +1,11 @@
 # SpillSauce: Starter Recipes
 
 A small first set, chosen for one thing first: **does it make you hungry from across the room?**
-Drafted 2026-12-29. Nothing here has been cooked, photographed or posted yet.
+Drafted 2026-12-29. Nothing here has been cooked or photographed yet.
+
+**In the app as drafts:** ten recipes from the "SpillSauce Kitchen" account, loaded from
+[recipes/starter.sql](recipes/starter.sql). Cook, correct and photograph each one, or delete it,
+**before inviting testers**.
 
 **Plan: 25 dishes and 10 sauces.** 15 dishes and 5 sauces adapted from a public-domain collection;
 the rest from local cooks. Start with those marked ★. If a dish doesn't look irresistible on a phone, leave it out.
